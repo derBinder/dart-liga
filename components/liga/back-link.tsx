@@ -3,11 +3,11 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { ChevronLeft } from 'lucide-react'
 
-export function BackLink() {
+export function BackLink({ href = '/' }: { href?: string }) {
   const router = useRouter()
   return (
     <Link
-      href="/"
+      href={href}
       onClick={e => {
         // shortcut: history.length also counts other sites, so a deep link from elsewhere goes back there; track in-app visits if that bothers.
         if (window.history.length > 1) {

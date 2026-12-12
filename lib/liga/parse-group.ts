@@ -85,6 +85,8 @@ export function parseBestPerformances(html: string): BestRow[] {
   return table ? parseBestTable(table) : []
 }
 
+export const rothPlayers = (rows: PlayerRow[]): PlayerRow[] => rows.filter(r => r.team.startsWith('TSG 08 Roth'))
+
 export function rothBest(rows: BestRow[]): BestRow[] {
   const out = new Map<string, BestRow>()
   for (const r of rows.filter(r => r.team.startsWith('TSG 08 Roth'))) {

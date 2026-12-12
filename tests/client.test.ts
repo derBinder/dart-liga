@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { berlinToday, dateLabel, dayLabel, filterByTeam, splitMatches, standLabel } from '@/lib/liga/client'
+import { berlinToday, dateLabel, dayLabel, filterByTeam, myTeamFirst, splitMatches, standLabel } from '@/lib/liga/client'
 import { parseClubMeetings } from '@/lib/liga/parse-club-meetings'
 import { parseClubTeams } from '@/lib/liga/parse-club-teams'
 
@@ -51,5 +51,11 @@ describe('client logic', () => {
   it('filterByTeam', () => {
     expect(filterByTeam(ms, 'roth-5').every(m => m.rothSlug === 'roth-5')).toBe(true)
     expect(filterByTeam(ms, 'alle')).toBe(ms)
+  })
+
+  it('myTeamFirst', () => {
+    expect(myTeamFirst(teams, 'roth-5').map(t => t.slug)).toEqual(['roth-5', 'roth-1', 'roth-2', 'roth-3', 'roth-4', 'roth-6'])
+    expect(myTeamFirst(teams, 'alle')).toBe(teams)
+    expect(myTeamFirst(teams, 'roth-9')).toBe(teams) // stored slug from an earlier season
   })
 })

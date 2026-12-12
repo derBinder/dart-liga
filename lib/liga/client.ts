@@ -1,5 +1,5 @@
 // Plain module (no 'use client'): the server data layer imports berlinToday too.
-import type { Match } from './types'
+import type { Match, RothTeam } from './types'
 
 const TZ = 'Europe/Berlin'
 const DAYS = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa']
@@ -50,3 +50,9 @@ export function standLabel(fetchedAt: string, now: Date): { text: string; stale:
 
 export const filterByTeam = (matches: Match[], slug: string): Match[] =>
   slug === 'alle' ? matches : matches.filter(m => m.rothSlug === slug)
+
+/** The remembered team first, the rest in season order; unknown slugs keep the order. */
+export function myTeamFirst(teams: RothTeam[], slug: string): RothTeam[] {
+  const mine = teams.find(t => t.slug === slug)
+  return mine ? [mine, ...teams.filter(t => t !== mine)] : teams
+}

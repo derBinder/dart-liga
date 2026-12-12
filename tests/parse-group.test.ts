@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { parseBestPerformances, parsePlayerRanking, parseStandings, rothBest } from '@/lib/liga/parse-group'
+import { parseBestPerformances, parsePlayerRanking, parseStandings, rothBest, rothPlayers } from '@/lib/liga/parse-group'
 import { ParseError } from '@/lib/liga/types'
 
 const read = (f: string) => readFileSync(join(__dirname, 'fixtures', f), 'utf8')
@@ -16,8 +16,9 @@ describe('parse-group', () => {
   it('parses player ranking', () => {
     const pr = parsePlayerRanking(read('rankingPoints-211752.html'))
     expect(pr).toHaveLength(65)
-    const roth = pr.filter(p => p.team.startsWith('TSG 08 Roth'))
+    const roth = rothPlayers(pr)
     expect(roth).toHaveLength(6)
+    expect(roth.every(p => p.team === 'TSG 08 Roth V')).toBe(true)
     expect(roth[0]).toMatchObject({ rank: 1, player: 'Binder, Felix', team: 'TSG 08 Roth V', singles: '10:1', doubles: '9:2', points: 29 })
     expect(roth[0].personId).toEqual(expect.any(Number))
     expect(roth.find(p => p.player === 'Vogel, Devin')!.rank).toBeNull()
