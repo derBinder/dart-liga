@@ -17,12 +17,12 @@ function readTable(table: HTMLElement, names: string[], what: string) {
   return { idx, body }
 }
 
-/** null = page says "Keine ..." (empty state); no table and no such text = broken page. */
-function findTable(html: string, what: string): { table: HTMLElement | null } {
+/** No table: returns null only if the page contains the exact emptyText, otherwise the page is broken. */
+function findTable(html: string, what: string, emptyText?: string): HTMLElement | null {
   const root = parse(html)
   const table = root.querySelector('table.result-set')
-  if (!table && !normalizeName(root.text).includes('Keine')) throw new ParseError(`Keine Tabelle in ${what}`)
-  return { table }
+  if (!table && !(emptyText && normalizeName(root.text).includes(emptyText))) throw new ParseError(`Keine Tabelle in ${what}`)
+  return table
 }
 
 const personIdOf = (td: HTMLElement) => {
@@ -31,8 +31,7 @@ const personIdOf = (td: HTMLElement) => {
 }
 
 export function parseStandings(html: string): StandingRow[] {
-  const { table } = findTable(html, 'Tabelle')
-  if (!table) return []
+  const table = findTable(html, 'Tabelle')!
   const { idx, body } = readTable(table, ['Rang', 'Mannschaft', 'Begegnungen', 'S', 'U', 'N', 'Spiele', '+/-', 'Legs', 'Punkte'], 'Tabelle')
   const [rank, team, played, won, drawn, lost, games, diff, legs, points] = idx
   return body.map(tds => {
@@ -54,8 +53,7 @@ export function parseStandings(html: string): StandingRow[] {
 }
 
 export function parsePlayerRanking(html: string): PlayerRow[] {
-  const { table } = findTable(html, 'Rangliste')
-  if (!table) return []
+  const table = findTable(html, 'Rangliste')!
   const { idx, body } = readTable(table, ['Rang', 'Spieler', 'Mannschaft', 'Einzel', 'Doppel', 'Punkte'], 'Rangliste')
   const [rank, player, team, singles, doubles, points] = idx
   return body.map(tds => ({
@@ -83,7 +81,7 @@ export function parseBestTable(table: HTMLElement): BestRow[] {
 }
 
 export function parseBestPerformances(html: string): BestRow[] {
-  const { table } = findTable(html, 'Bestleistungen')
+  const table = findTable(html, 'Bestleistungen', 'Keine Bestleistungen erzielt.')
   return table ? parseBestTable(table) : []
 }
 

@@ -45,5 +45,6 @@ describe('parse-group', () => {
     expect(() => parseStandings('<html></html>')).toThrow(ParseError)
     expect(() => parsePlayerRanking('<html></html>')).toThrow(ParseError)
     expect(() => parseBestPerformances('<html></html>')).toThrow(ParseError)
+    expect(() => parseBestPerformances('<p>Keine Verbindung</p>')).toThrow(ParseError)
   })
 })
