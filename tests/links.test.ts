@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { attachLinks, operatorsToQuery, parseDarthelferList, parseDarthelferOperator, parseK3Events } from '@/lib/liga/links'
 import { parseClubMeetings } from '@/lib/liga/parse-club-meetings'
 import { parseClubTeams } from '@/lib/liga/parse-club-teams'
-import type { ExternalLink } from '@/lib/liga/types'
+import { ParseError, type ExternalLink } from '@/lib/liga/types'
 
 const read = (f: string) => readFileSync(join(__dirname, 'fixtures', f), 'utf8')
 const readJson = (f: string): unknown => JSON.parse(read(f))
@@ -38,9 +38,14 @@ describe('links', () => {
     expect(linked.map(m => m.key.split('|').slice(1).join('|'))).toEqual(['TSG 08 Roth|Dartdragons Moosbach'])
   })
 
-  it('tolerates bad JSON', () => {
-    expect(parseDarthelferList(null)).toEqual([])
-    expect(parseK3Events({ foo: 1 })).toEqual([])
+  it('throws on a wrong top-level shape, skips bad entries', () => {
+    expect(() => parseDarthelferList(null)).toThrow(ParseError)
+    expect(() => parseDarthelferList({ error: 'x' })).toThrow(ParseError)
+    expect(() => parseDarthelferOperator({ foo: [] })).toThrow(ParseError)
+    expect(() => parseK3Events({ foo: 1 })).toThrow(ParseError)
+    expect(parseDarthelferList({ tournaments: [] })).toEqual([])
+    expect(parseDarthelferOperator({ allTournamentsNew: [] })).toEqual([])
+    expect(parseK3Events([{ foo: 1 }])).toEqual([])
     expect(parseDarthelferList({ tournaments: [{ id: 'a', bezeichnung: 'x', beginnString: 'kaputt', eventOperatorId: 'o' }, 5] })).toEqual([])
   })
 

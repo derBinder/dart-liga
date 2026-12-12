@@ -1,6 +1,6 @@
 import { DARTHELFER_OPERATORS } from './darthelfer-operators'
 import { germanDateToIso, normalizeName } from './text'
-import type { ExternalLink, Match } from './types'
+import { ParseError, type ExternalLink, type Match } from './types'
 
 export interface DhTournament { id: string; title: string; date: string; operatorId: string; live: boolean }
 export interface K3Event { id: number; dbId: number; home: string; away: string; date: string }
@@ -21,24 +21,27 @@ function toDh(items: unknown, live: boolean): DhTournament[] {
   })
 }
 
+// A wrong top-level shape throws, so a garbage 200 is never cached as an empty list; bad entries are skipped.
 export function parseDarthelferList(json: unknown): DhTournament[] {
   const o = rec(json)
-  if (!o) return []
+  if (!o || (!Array.isArray(o.tournaments) && !Array.isArray(o.liveTournaments))) throw new ParseError('Darthelfer-Liste unlesbar')
   const seen = new Set<string>()
   return [...toDh(o.liveTournaments, true), ...toDh(o.tournaments, false)].filter(t => !seen.has(t.id) && !!seen.add(t.id))
 }
 
 export function parseDarthelferOperator(json: unknown): DhTournament[] {
   const o = rec(json)
-  if (!o) return []
-  return [o.allTournamentsNew, o.allTournamentsStarted, o.allTournamentsClosed].flatMap(a => toDh(a, false))
+  const lists = o && [o.allTournamentsNew, o.allTournamentsStarted, o.allTournamentsClosed]
+  if (!lists?.some(Array.isArray)) throw new ParseError('Darthelfer-Veranstalter unlesbar')
+  return lists.flatMap(a => toDh(a, false))
 }
 
 const berlinDate = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Berlin' })
 const K3_NAME = /^TSG 08 Roth(?: (I|II|III|IV|V|VI))? - (.+)$/
 
 export function parseK3Events(json: unknown): K3Event[] {
-  return list(json).flatMap(raw => {
+  if (!Array.isArray(json)) throw new ParseError('3K-Liste unlesbar')
+  return json.flatMap(raw => {
     const e = rec(raw)
     if (!e || e.eventTypeCd !== 'LEAGUE' || typeof e.name !== 'string' || typeof e.id !== 'number' || typeof e.dbId !== 'number') return []
     const m = K3_NAME.exec(normalizeName(e.name))

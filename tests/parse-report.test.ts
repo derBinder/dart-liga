@@ -15,6 +15,10 @@ describe('parse-report', () => {
     expect(r.games.find(g => g.pos === 'D1-D1')!.home).toEqual(['Endner, Markus', 'Wagner, Andreas'])
     expect(r.games.find(g => g.pos === 'D4-D4')!.winner).toBe('away')
   })
+  it('an unapproved report is not approved', () => {
+    const html = read('report-6113252.html').replace('Spielbericht durch Spielleiter genehmigt.', 'Spielbericht noch nicht genehmigt.')
+    expect(parseReport(html).approved).toBe(false)
+  })
   it('parses best performances', () => {
     expect(r.highFinishes).toHaveLength(1)
     expect(r.highFinishes[0]).toMatchObject({ count: 1, value: 108, player: 'Endner, Markus', team: 'Dartfreunde Wassermungenau' })

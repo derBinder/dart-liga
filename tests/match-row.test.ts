@@ -18,15 +18,18 @@ describe('match row text', () => {
   })
 
   it('matchNotes: verlegt, vorläufig, Live / Darthelfer / 3K', () => {
-    expect(matchNotes(byKey('211700|DSV Nürnberg II|TSG 08 Roth')).map(n => n.text)).toContain('verlegt')
-    expect(matchNotes(byKey('211752|ASV Fürth e.V. IV|TSG 08 Roth V')).map(n => n.text)).toContain('vorläufig')
-    const base = { ...byKey('211752|ASV Fürth e.V. IV|TSG 08 Roth V'), rescheduledFrom: null, approved: true, links: [] }
-    expect(matchNotes(base)).toEqual([])
+    const today = '2026-12-12'
+    expect(matchNotes(byKey('211700|DSV Nürnberg II|TSG 08 Roth'), today).map(n => n.text)).toContain('verlegt')
+    expect(matchNotes(byKey('211752|ASV Fürth e.V. IV|TSG 08 Roth V'), today).map(n => n.text)).toContain('vorläufig')
+    const base = { ...byKey('211752|ASV Fürth e.V. IV|TSG 08 Roth V'), date: today, rescheduledFrom: null, approved: true, links: [] }
+    expect(matchNotes(base, today)).toEqual([])
     const dh = { source: 'darthelfer' as const, url: 'u', live: false }
     const k3 = { source: '3k' as const, url: 'u', live: false }
-    expect(matchNotes({ ...base, links: [dh] })).toEqual([{ text: 'Darthelfer' }])
-    expect(matchNotes({ ...base, links: [k3] })).toEqual([{ text: '3K' }])
-    expect(matchNotes({ ...base, links: [k3, { ...dh, live: true }] })).toEqual([{ text: 'Live', live: true }])
+    expect(matchNotes({ ...base, links: [dh] }, today)).toEqual([{ text: 'Darthelfer' }])
+    expect(matchNotes({ ...base, links: [k3] }, today)).toEqual([{ text: '3K' }])
+    expect(matchNotes({ ...base, links: [k3, { ...dh, live: true }] }, today)).toEqual([{ text: 'Live', live: true }])
+    // a cached live flag from an earlier day is not live any more
+    expect(matchNotes({ ...base, links: [{ ...dh, live: true }] }, '2026-12-13')).toEqual([{ text: 'Darthelfer' }])
   })
 })
 

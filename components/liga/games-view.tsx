@@ -12,8 +12,8 @@ import { useTeamChoice } from './use-team-choice'
 
 type Mode = 'upcoming' | 'result'
 
-// Shared segment look; the rest cancels TabsTrigger's own focus ring and dark active styles.
-const TAB = cn(SEGMENT, 'focus-visible:border-transparent focus-visible:ring-0 dark:data-active:border-transparent dark:data-active:bg-card')
+// Shared segment look, 44px tall; the rest cancels TabsTrigger's own focus ring and dark active styles.
+const TAB = cn(SEGMENT, 'h-11 focus-visible:border-transparent focus-visible:ring-0 dark:data-active:border-transparent dark:data-active:bg-card')
 
 export function GamesView({ matches, teams }: { matches: Match[]; teams: RothTeam[] }) {
   const now = useNow()
@@ -37,7 +37,7 @@ export function GamesView({ matches, teams }: { matches: Match[]; teams: RothTea
   return (
     <Tabs defaultValue="upcoming" className="gap-0">
       <div className="flex flex-col gap-2 px-4 pb-2">
-        <TabsList className={cn(TRACK, 'w-full group-data-horizontal/tabs:h-10')}>
+        <TabsList className={cn(TRACK, 'w-full group-data-horizontal/tabs:h-auto')}>
           <TabsTrigger value="upcoming" className={TAB}>
             Nächste Spiele
           </TabsTrigger>
@@ -46,7 +46,7 @@ export function GamesView({ matches, teams }: { matches: Match[]; teams: RothTea
           </TabsTrigger>
         </TabsList>
         <Select value={slug} onValueChange={setChoice}>
-          <SelectTrigger aria-label="Team" className="w-full text-foreground data-placeholder:text-foreground data-[size=default]:h-10">
+          <SelectTrigger aria-label="Team" className="w-full text-foreground data-placeholder:text-foreground data-[size=default]:h-11">
             {/* explicit text so the prerendered trigger is not empty */}
             <SelectValue>{team ? `Roth ${team.numeral}` : 'Alle Teams'}</SelectValue>
           </SelectTrigger>
@@ -79,7 +79,7 @@ function DayGroups({ items, mode, teams, today }: { items: Match[]; mode: Mode; 
       <ul>
         {day.map(m => (
           <li key={m.key}>
-            <MatchRow match={m} mode={mode} teams={teams} />
+            <MatchRow match={m} mode={mode} teams={teams} today={today} />
           </li>
         ))}
       </ul>

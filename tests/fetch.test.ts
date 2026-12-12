@@ -19,6 +19,6 @@ it('throws on HTTP errors', async () => {
 
 it('orNull turns failures into null', async () => {
   vi.spyOn(console, 'warn').mockImplementation(() => {})
-  expect(await orNull(Promise.reject(new Error('x')))).toBeNull()
-  expect(await orNull(Promise.resolve(1))).toBe(1)
+  expect(await orNull('t', Promise.reject(new Error('x')))).toBeNull()
+  expect(await orNull('t', Promise.resolve(1))).toBe(1)
 })

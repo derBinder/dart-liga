@@ -40,11 +40,12 @@ export interface MatchNote {
   live?: true
 }
 
-export function matchNotes(m: Match): MatchNote[] {
+/** today: Berlin date from the client clock; the cached live flag only counts on the match day. */
+export function matchNotes(m: Match, today: string): MatchNote[] {
   const notes: MatchNote[] = []
   if (m.rescheduledFrom) notes.push({ text: 'verlegt' })
   if (m.score && !m.approved) notes.push({ text: 'vorläufig' })
-  if (m.links.some(l => l.live)) notes.push({ text: 'Live', live: true })
+  if (m.date === today && m.links.some(l => l.live)) notes.push({ text: 'Live', live: true })
   else if (m.links[0]) notes.push({ text: m.links[0].source === '3k' ? '3K' : 'Darthelfer' })
   return notes
 }

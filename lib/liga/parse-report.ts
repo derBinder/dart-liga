@@ -1,7 +1,7 @@
 import { parse, type HTMLElement } from 'node-html-parser'
 import { cellText } from './html'
 import { normalizeName } from './text'
-import { parseBestTable, type BestRow } from './parse-group'
+import { parseBestTable, players, type BestRow } from './parse-group'
 import { ParseError } from './types'
 
 export interface ReportGame { pos: string; home: string[]; away: string[]; legs: string; winner: 'home' | 'away' }
@@ -9,8 +9,6 @@ export interface MatchReport { home: string; away: string; result: string; legs:
 export interface VenueAddress { street: string; zip: string; city: string }
 
 const EMPTY = 'Keine Bestleistungen erzielt.'
-
-const players = (td: HTMLElement) => td.querySelectorAll('a').map(cellText).filter(Boolean)
 
 /** Table following the h2 with the given title, or [] only for the exact empty text. */
 function bestSection(root: HTMLElement, title: string): BestRow[] {

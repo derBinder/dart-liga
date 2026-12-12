@@ -36,7 +36,7 @@ async function Detail({ params }: Pick<PageProps<'/spiel/[key]'>, 'params'>) {
   } catch {
     notFound()
   }
-  const { season, matches } = await getSnapshot()
+  const { fetchedAt, season, matches } = await getSnapshot()
   const m = matches.find(x => x.key === wanted)
   if (!m) notFound()
   const name = m.venue?.name
@@ -52,7 +52,7 @@ async function Detail({ params }: Pick<PageProps<'/spiel/[key]'>, 'params'>) {
     )
   ) : null
   return (
-    <MatchDetail match={m} league={leagueOf(m, season.teams)} venue={venue}>
+    <MatchDetail match={m} league={leagueOf(m, season.teams)} fetchedAt={fetchedAt} venue={venue}>
       {m.report && (
         <Suspense fallback={<ReportSkeleton />}>
           <Report r={m.report} />
@@ -63,9 +63,9 @@ async function Detail({ params }: Pick<PageProps<'/spiel/[key]'>, 'params'>) {
 }
 
 async function VenueWithAddress({ name, locationId }: { name: string; locationId: number }) {
-  return <Venue name={name} address={await orNull(getVenueAddress(locationId))} />
+  return <Venue name={name} address={await orNull('venue address', getVenueAddress(locationId))} />
 }
 
 async function Report({ r }: { r: NonNullable<Match['report']> }) {
-  return <ReportView report={await orNull(getReport(r))} nuligaUrl={nuliga.report(r)} />
+  return <ReportView report={await orNull('report', getReport(r))} nuligaUrl={nuliga.report(r)} />
 }

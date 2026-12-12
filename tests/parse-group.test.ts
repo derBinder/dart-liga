@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { parseBestPerformances, parsePlayerRanking, parseStandings, rothBest, rothPlayers } from '@/lib/liga/parse-group'
+import { parse } from 'node-html-parser'
+import { parseBestPerformances, parseBestTable, parsePlayerRanking, parseStandings, rothBest, rothPlayers } from '@/lib/liga/parse-group'
 import { ParseError } from '@/lib/liga/types'
 
 const read = (f: string) => readFileSync(join(__dirname, 'fixtures', f), 'utf8')
@@ -42,6 +43,15 @@ describe('parse-group', () => {
     expect(b180.filter(b => b.personId === 2475219)).toHaveLength(2)
     expect(rothBest(b180).every(b => b.team.startsWith('TSG 08 Roth'))).toBe(true)
     expect(parseBestPerformances('<p>Keine Bestleistungen erzielt.</p>')).toEqual([])
+  })
+
+  it('joins doubles names in a best table', () => {
+    const a = (id: number, n: string) => `<a href="/x?person=${id}">${n}</a>`
+    const table = parse(`<table><tr><th>Anzahl</th><th>Wert</th><th>Spieler</th><th>Mannschaft</th></tr>
+      <tr><td>1</td><td>20</td><td>${a(1, 'Gelencser, Patrick')}<br>${a(2, 'Momenté, Oliver')}</td><td>Dartkings Rohr</td></tr>
+      <tr><td>1</td><td>20</td><td>${a(1, 'Gelencser, Patrick')}</td><td>Dartkings Rohr</td></tr>
+      <tr><td>1</td><td>18</td><td>Ohne Link</td><td>Dartkings Rohr</td></tr></table>`).querySelector('table')!
+    expect(parseBestTable(table).map(r => r.player)).toEqual(['Gelencser, Patrick / Momenté, Oliver', 'Gelencser, Patrick', 'Ohne Link'])
   })
 
   it('merges duplicate roth rows', () => {

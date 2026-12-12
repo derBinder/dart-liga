@@ -25,14 +25,14 @@ function Best({ id, title, rows, show }: { id: string; title: string; rows: Best
   )
 }
 
-/** Roth rows only. null = source failed, empty = nothing yet; both hide their section. */
-export function PlayersView({ players, best180, bestHf }: { players: PlayerRow[] | null; best180: BestRow[] | null; bestHf: BestRow[] | null }) {
-  if (!players?.length && !best180?.length && !bestHf?.length) {
+/** Roth rows only. players is the main source and always loaded; a best list is null when it failed, which hides only that section. */
+export function PlayersView({ players, best180, bestHf }: { players: PlayerRow[]; best180: BestRow[] | null; bestHf: BestRow[] | null }) {
+  if (!players.length && !best180?.length && !bestHf?.length) {
     return <p className="border-t px-4 py-10 text-center text-sm text-muted-foreground">Noch keine Spielerdaten</p>
   }
   return (
     <>
-      {!!players?.length && (
+      {players.length > 0 && (
         <section aria-labelledby="rangliste">
           <h2 id="rangliste" className={TITLE}>
             Rangliste

@@ -9,8 +9,10 @@ const items = [
   { href: '/tabellen', label: 'Tabellen', Icon: ListOrdered, active: (p: string) => p.startsWith('/tabellen') },
 ]
 
-export function BottomNav() {
-  const pathname = usePathname()
+export const BottomNav = () => <NavBar pathname={usePathname()} />
+
+/** Without a pathname no tab is active: the Suspense fallback for routes whose params are unknown at prerender. */
+export function NavBar({ pathname = '' }: { pathname?: string }) {
   return (
     <nav
       aria-label="Hauptnavigation"

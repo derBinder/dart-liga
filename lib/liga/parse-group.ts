@@ -25,6 +25,9 @@ function findTable(html: string, what: string, emptyText?: string): HTMLElement 
   return table
 }
 
+/** One name per <a>: a doubles cell links both players. */
+export const players = (td: HTMLElement) => td.querySelectorAll('a').map(cellText).filter(Boolean)
+
 const personIdOf = (td: HTMLElement) => {
   const href = td.querySelector('a[href*="person="]')?.getAttribute('href')
   return Number(href && new URL(href, 'https://x').searchParams.get('person')) || null
@@ -75,7 +78,7 @@ export function parseBestTable(table: HTMLElement): BestRow[] {
     count: Number(cellText(tds[count])),
     value: Number(cellText(tds[value])),
     personId: personIdOf(tds[player]),
-    player: cellText(tds[player]),
+    player: players(tds[player]).join(' / ') || cellText(tds[player]),
     team: cellText(tds[team]),
   }))
 }

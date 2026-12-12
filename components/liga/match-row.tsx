@@ -6,12 +6,12 @@ import { ResultMark } from './result-mark'
 
 export const ROW = 'grid min-h-11 grid-cols-[2rem_1fr_auto] items-center gap-3 border-b px-4 py-2.5'
 
-export function MatchRow({ match: m, mode, teams }: { match: Match; mode: 'upcoming' | 'result'; teams: RothTeam[] }) {
+export function MatchRow({ match: m, mode, teams, today }: { match: Match; mode: 'upcoming' | 'result'; teams: RothTeam[]; today: string }) {
   const team = teams.find(t => t.slug === m.rothSlug)
   const numeral = team?.numeral
   const league = leagueOf(m, teams)
   const score = rothScore(m)
-  const notes = matchNotes(m)
+  const notes = matchNotes(m, today)
   const sub = m.rothIsHome && m.venue?.name ? `${league} · ${m.venue.name}` : league
   return (
     <Link

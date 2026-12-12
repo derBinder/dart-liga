@@ -33,10 +33,10 @@ const BEST: { key: 'oneEighties' | 'highFinishes' | 'lowDarts'; title: string }[
 function BestRows({ rows, home }: { rows: BestRow[]; home: string }) {
   return (
     <ul>
-      {rows.map(r => {
+      {rows.map((r, i) => {
         const isHome = r.team === home
         return (
-          <li key={`${r.personId ?? r.player}|${r.value}`} className={GAME}>
+          <li key={`${i}|${r.player}|${r.value}`} className={GAME}>
             <span />
             <span>{isHome && r.player}</span>
             <span className="text-center font-medium">

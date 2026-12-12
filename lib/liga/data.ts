@@ -35,7 +35,7 @@ export async function getK3Roth(): Promise<K3Event[]> {
 
 export async function getOperatorTournaments(operatorId: string): Promise<DhTournament[]> {
   'use cache'
-  cacheLife('hours')
+  cacheLife({ revalidate: 3600 }) // inline: expire stays 'never', unlike the 'hours' preset (1 day)
   cacheTag('nuliga')
   return parseDarthelferOperator(await fetchJson(darthelferOperator(operatorId)))
 }
@@ -47,15 +47,15 @@ export async function getSnapshot(): Promise<SeasonSnapshot> {
   const { season } = await getSeason()
   const [html, dhList, k3List] = await Promise.all([
     fetchText(nuliga.clubMeetings(season.from, season.to)),
-    orNull(getDarthelferList()),
-    orNull(getK3Roth()),
+    orNull('darthelfer list', getDarthelferList()),
+    orNull('3k', getK3Roth()),
   ])
   const matches = parseClubMeetings(html, season.teams)
   const dh = dhList ?? []
   const k3 = k3List ?? []
   // First pass only finds matches still missing a Darthelfer link; attachLinks overwrites links, so attach once at the end.
   const ops = operatorsToQuery(attachLinks(matches, dh, k3), berlinToday())
-  const fromOps = (await Promise.all(ops.map(id => orNull(getOperatorTournaments(id))))).flatMap(t => t ?? [])
+  const fromOps = (await Promise.all(ops.map(id => orNull(`darthelfer operator ${id}`, getOperatorTournaments(id))))).flatMap(t => t ?? [])
   // List first: its entries carry live: true, operator entries never do.
   const seen = new Set<string>()
   const merged = [...dh, ...fromOps].filter(t => !seen.has(t.id) && !!seen.add(t.id))
@@ -72,7 +72,7 @@ export async function getStandings(groupId: number, championship: string): Promi
 
 export async function getPlayerRanking(groupId: number, championship: string): Promise<{ fetchedAt: string; rows: PlayerRow[] }> {
   'use cache'
-  cacheLife('hours')
+  cacheLife({ revalidate: 3600 })
   cacheTag('nuliga')
   const rows = parsePlayerRanking(await fetchText(nuliga.ranking('rankingPoints', championship, groupId)))
   return { fetchedAt: new Date().toISOString(), rows }
@@ -84,7 +84,7 @@ export async function getBest(
   championship: string,
 ): Promise<{ fetchedAt: string; rows: BestRow[] }> {
   'use cache'
-  cacheLife('hours')
+  cacheLife({ revalidate: 3600 })
   cacheTag('nuliga')
   const rows = parseBestPerformances(await fetchText(nuliga.ranking(type, championship, groupId)))
   return { fetchedAt: new Date().toISOString(), rows }
@@ -94,15 +94,14 @@ export async function getReport(r: NonNullable<Match['report']>): Promise<MatchR
   'use cache'
   cacheTag('nuliga')
   const report = parseReport(await fetchText(nuliga.report(r)))
-  // Approved reports no longer change. Two branches: cacheLife's overloads take one literal profile each.
-  if (report.approved) cacheLife('days')
-  else cacheLife('default')
+  // Approved reports no longer change.
+  cacheLife({ revalidate: report.approved ? 86400 : 900 })
   return report
 }
 
 export async function getVenueAddress(locationId: number): Promise<VenueAddress | null> {
   'use cache'
-  cacheLife('weeks')
+  cacheLife({ revalidate: 604800 })
   cacheTag('nuliga')
   return parseVenueAddress(await fetchText(nuliga.courtInfo(locationId)))
 }

@@ -29,18 +29,18 @@ async function Players({ params }: Pick<PageProps<'/tabellen/[slug]/spieler'>, '
   if (!team) notFound()
   const { groupId } = team
   const { championship } = season
-  // all three are side sources: a failure hides only its section, the header still renders
+  // The ranking is the main source and throws, so the last good page stays; a failed best list hides only its section.
   const [ranking, b180, hf] = await Promise.all([
-    orNull(getPlayerRanking(groupId, championship)),
-    orNull(getBest('ranking180', groupId, championship)),
-    orNull(getBest('rankingHighFinishes', groupId, championship)),
+    getPlayerRanking(groupId, championship),
+    orNull('ranking180', getBest('ranking180', groupId, championship)),
+    orNull('rankingHighFinishes', getBest('rankingHighFinishes', groupId, championship)),
   ])
   return (
     <>
-      <PageHeader title={team.league} fetchedAt={ranking?.fetchedAt} />
+      <PageHeader title={team.league} fetchedAt={ranking.fetchedAt} />
       <LeagueTabs slug={slug} active="spieler" />
       <PlayersView
-        players={ranking && rothPlayers(ranking.rows)}
+        players={rothPlayers(ranking.rows)}
         best180={b180 && rothBest(b180.rows)}
         bestHf={hf && rothBest(hf.rows)}
       />

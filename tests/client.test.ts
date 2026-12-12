@@ -28,6 +28,15 @@ describe('client logic', () => {
     expect(s2.results.map(m => m.key)).toEqual(['x'])
   })
 
+  it('splitMatches sorts a match without time first on its day, whatever the input order', () => {
+    const timed = { ...ms[0], key: 'a', date: '2027-01-10', time: '19:00', score: null }
+    const open = { ...timed, key: 'b', time: null }
+    for (const input of [[timed, open], [open, timed]]) {
+      expect(splitMatches(input, '2026-12-12').upcoming.map(m => m.key)).toEqual(['b', 'a'])
+      expect(splitMatches(input, '2027-02-01').results.map(m => m.key)).toEqual(['a', 'b'])
+    }
+  })
+
   it('dayLabel', () => {
     expect(dayLabel('2026-12-12', '2026-12-12')).toBe('Heute')
     expect(dayLabel('2026-12-13', '2026-12-12')).toBe('Morgen')
