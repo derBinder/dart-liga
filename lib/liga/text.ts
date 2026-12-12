@@ -1,4 +1,4 @@
-import { ParseError, type Match, type Numeral } from './types'
+import { ParseError, type Match, type Numeral, type RothTeam } from './types'
 
 const NUMERALS: Numeral[] = ['I', 'II', 'III', 'IV', 'V', 'VI']
 
@@ -48,3 +48,6 @@ export function matchNotes(m: Match): MatchNote[] {
   else if (m.links[0]) notes.push({ text: m.links[0].source === '3k' ? '3K' : 'Darthelfer' })
   return notes
 }
+
+// clubMeetings drops the group letter ('5. Bezirksliga'); clubTeams has it ('5. Bezirksliga G').
+export const leagueOf = (m: Match, teams: RothTeam[]): string => teams.find(t => t.slug === m.rothSlug)?.league ?? m.league

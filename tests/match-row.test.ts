@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { parseClubMeetings } from '@/lib/liga/parse-club-meetings'
 import { parseClubTeams } from '@/lib/liga/parse-club-teams'
-import { matchNotes, rothScore } from '@/lib/liga/text'
+import { leagueOf, matchNotes, rothScore } from '@/lib/liga/text'
 
 const read = (f: string) => readFileSync(join(__dirname, 'fixtures', f), 'utf8')
 const ms = parseClubMeetings(read('clubMeetings-season.html'), parseClubTeams(read('clubTeams.html')).teams)
@@ -36,5 +36,15 @@ describe('rothScore with marker', () => {
     expect(rothScore({ ...away, marker: 'NA', score: { home: 12, away: 0 } })).toBe('12:0')
     expect(rothScore({ ...away, marker: 'W', score: { home: 0, away: 12 } })).toBe('0:12')
     expect(rothScore({ ...away, marker: null, score: { home: 0, away: 12 } })).toBe('12:0')
+  })
+})
+
+describe('leagueOf', () => {
+  const teams = parseClubTeams(read('clubTeams.html')).teams
+  it('takes the group letter from the team, falls back to the match', () => {
+    const m = byKey('211752|Dartfreunde Wassermungenau|TSG 08 Roth V')
+    expect(m.league).toBe('5. Bezirksliga')
+    expect(leagueOf(m, teams)).toBe('5. Bezirksliga G')
+    expect(leagueOf({ ...m, rothSlug: 'roth-9' }, teams)).toBe('5. Bezirksliga')
   })
 })

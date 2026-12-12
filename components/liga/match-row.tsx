@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { cn } from '@/lib/utils'
-import { matchNotes, rothScore } from '@/lib/liga/text'
+import { leagueOf, matchNotes, rothScore } from '@/lib/liga/text'
 import type { Match, RothTeam } from '@/lib/liga/types'
 import { ResultMark } from './result-mark'
 
@@ -9,8 +9,7 @@ export const ROW = 'grid min-h-11 grid-cols-[2rem_1fr_auto] items-center gap-3 b
 export function MatchRow({ match: m, mode, teams }: { match: Match; mode: 'upcoming' | 'result'; teams: RothTeam[] }) {
   const team = teams.find(t => t.slug === m.rothSlug)
   const numeral = team?.numeral
-  // clubMeetings drops the group letter ('5. Bezirksliga'); clubTeams has it ('5. Bezirksliga G').
-  const league = team?.league ?? m.league
+  const league = leagueOf(m, teams)
   const score = rothScore(m)
   const notes = matchNotes(m)
   const sub = m.rothIsHome && m.venue?.name ? `${league} · ${m.venue.name}` : league

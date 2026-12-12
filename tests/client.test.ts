@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { berlinToday, dayLabel, filterByTeam, splitMatches, standLabel } from '@/lib/liga/client'
+import { berlinToday, dateLabel, dayLabel, filterByTeam, splitMatches, standLabel } from '@/lib/liga/client'
 import { parseClubMeetings } from '@/lib/liga/parse-club-meetings'
 import { parseClubTeams } from '@/lib/liga/parse-club-teams'
 
@@ -34,6 +34,12 @@ describe('client logic', () => {
     expect(dayLabel('2026-12-11', '2026-12-12')).toBe('Gestern')
     expect(dayLabel('2026-12-19', '2026-12-12')).toBe('Sa 19.12.')
     expect(dayLabel('2027-01-01', '2026-12-31')).toBe('Morgen')
+  })
+
+  it('dateLabel', () => {
+    expect(dateLabel('2026-12-13', '19:00', true)).toBe('So 13.12.2026, 19:00')
+    expect(dateLabel('2026-12-19', '20:00')).toBe('Sa 19.12. 20:00')
+    expect(dateLabel('2026-12-19', null, true)).toBe('Sa 19.12.2026')
   })
 
   it('standLabel', () => {

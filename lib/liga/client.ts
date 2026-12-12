@@ -31,8 +31,14 @@ export function dayLabel(date: string, today: string): string {
   if (diff === 0) return 'Heute'
   if (diff === 1) return 'Morgen'
   if (diff === -1) return 'Gestern'
-  const [, mo, d] = date.split('-')
-  return `${DAYS[new Date(`${date}T00:00:00Z`).getUTCDay()]} ${d}.${mo}.`
+  return dateLabel(date)
+}
+
+// Absolute date, no clock needed: 'Sa 19.12.' / 'Sa 19.12.2026, 19:00' / 'Sa 19.12. 20:00'.
+export function dateLabel(date: string, time: string | null = null, withYear = false): string {
+  const [y, mo, d] = date.split('-')
+  const day = `${DAYS[new Date(`${date}T00:00:00Z`).getUTCDay()]} ${d}.${mo}.${withYear ? y : ''}`
+  return time ? `${day}${withYear ? ',' : ''} ${time}` : day
 }
 
 export function standLabel(fetchedAt: string, now: Date): { text: string; stale: boolean } {
