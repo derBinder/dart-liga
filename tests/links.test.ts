@@ -32,6 +32,12 @@ describe('links', () => {
     expect(attachLinks(ms, [], []).every(m => m.links.length === 0)).toBe(true)
   })
 
+  it('maps 3K "TSG 08 Roth I" events to team I', () => {
+    expect(k3.find(e => e.id === 53551)).toEqual({ id: 53551, dbId: 4, home: 'TSG 08 Roth', away: 'Dartdragons Moosbach', date: '2026-11-28' })
+    const linked = attachLinks(ms, dh, k3).filter(m => m.links.some(l => l.url.endsWith('/53551')))
+    expect(linked.map(m => m.key.split('|').slice(1).join('|'))).toEqual(['TSG 08 Roth|Dartdragons Moosbach'])
+  })
+
   it('tolerates bad JSON', () => {
     expect(parseDarthelferList(null)).toEqual([])
     expect(parseK3Events({ foo: 1 })).toEqual([])

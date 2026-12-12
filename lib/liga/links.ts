@@ -35,7 +35,7 @@ export function parseDarthelferOperator(json: unknown): DhTournament[] {
 }
 
 const berlinDate = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Berlin' })
-const K3_NAME = /^(TSG 08 Roth(?: (?:II|III|IV|V|VI))?) - (.+)$/
+const K3_NAME = /^TSG 08 Roth(?: (I|II|III|IV|V|VI))? - (.+)$/
 
 export function parseK3Events(json: unknown): K3Event[] {
   return list(json).flatMap(raw => {
@@ -44,7 +44,7 @@ export function parseK3Events(json: unknown): K3Event[] {
     const m = K3_NAME.exec(normalizeName(e.name))
     const d = new Date(String(e.datetime))
     if (!m || isNaN(d.getTime())) return []
-    return [{ id: e.id, dbId: e.dbId, home: m[1], away: normalizeName(m[2]), date: berlinDate.format(d) }]
+    return [{ id: e.id, dbId: e.dbId, home: m[1] && m[1] !== 'I' ? `TSG 08 Roth ${m[1]}` : 'TSG 08 Roth', away: normalizeName(m[2]), date: berlinDate.format(d) }]
   })
 }
 
