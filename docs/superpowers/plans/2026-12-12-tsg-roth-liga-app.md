@@ -188,7 +188,7 @@ export interface StandingRow { rank: number; team: string; played: number; won: 
 export interface PlayerRow { rank: number | null; personId: number | null; player: string; team: string; singles: string; doubles: string; points: number }
 export interface BestRow { count: number; value: number; personId: number | null; player: string; team: string }   // personId aus dem playerPortrait-Link (person=…)
 parseStandings(html: string): StandingRow[]          // erste table.result-set; Spalten über Kopf („Rang“, „Mannschaft“, „Begegnungen“, „S“, „U“, „N“, „Spiele“, „+/-“, „Legs“, „Punkte“); Marker aus img alt Aufsteiger/Absteiger
-parsePlayerRanking(html: string): PlayerRow[]        // leere Rang-Zelle → null (nicht platziert)
+parsePlayerRanking(html: string): PlayerRow[]        // leere Rang-Zelle → null (punktgleich mit der Zeile darüber; Anzeige schreibt den Rang fort)
 parseBestPerformances(html: string): BestRow[]       // Spalten „Anzahl“, „Wert“, „Spieler“, „Mannschaft“; „Keine Bestleistungen erzielt.“ → []
 rothBest(rows: BestRow[]): BestRow[]                 // nur team beginnt mit 'TSG 08 Roth'; Duplikate (gleiche personId + value) zu einer Zeile mit höchstem count zusammenfassen; verschiedene Werte einer Person bleiben
 ```

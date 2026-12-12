@@ -149,7 +149,7 @@ Alle nuLiga-Abrufe mit `Accept-Language: de-DE` (sonst englische Labels; Node-fe
 ### Parsing Tabellen/Ranglisten (kurz)
 
 - Tabelle: 11 Spalten, Marker als `img alt="Aufsteiger"/"Absteiger"`.
-- Ranglisten: eine `table.result-set` je Seite, Spalten über Kopfzeile. Leere Rang-Zelle heißt **nicht platziert** (nicht „gleicher Rang“: in 5. BZL G stehen Spieler mit 23 und 28 Punkten, einer mit Rang 3, einer ohne). Als „–“ anzeigen. Bestleistungen können Spieler unter ihrem eigentlichen Team (z. B. „TSG 08 Roth II“ in der Liga von Roth I) führen: nach Präfix `TSG 08 Roth` filtern, über `person=`-ID deduplizieren. Namen teils vertauscht gespeichert.
+- Ranglisten: eine `table.result-set` je Seite, Spalten über Kopfzeile. Leere Rang-Zelle heißt **gleicher Rang wie die Zeile darüber** (punktgleich: in 5. BZL G hat Dlugos Rang 5 mit 23 Punkten, Ruck und Vogel mit ebenfalls 23 Punkten haben leere Zellen; der nächste Rang ist 8). Den Rang vor dem Filtern auf Roth-Spieler über die volle Liste fortschreiben und anzeigen. Bestleistungen können Spieler unter ihrem eigentlichen Team (z. B. „TSG 08 Roth II“ in der Liga von Roth I) führen: nach Präfix `TSG 08 Roth` filtern, über `person=`-ID deduplizieren. Namen teils vertauscht gespeichert.
 
 ### Darthelfer/3K zuordnen
 

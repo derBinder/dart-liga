@@ -21,7 +21,16 @@ describe('parse-group', () => {
     expect(roth.every(p => p.team === 'TSG 08 Roth V')).toBe(true)
     expect(roth[0]).toMatchObject({ rank: 1, player: 'Binder, Felix', team: 'TSG 08 Roth V', singles: '10:1', doubles: '9:2', points: 29 })
     expect(roth[0].personId).toEqual(expect.any(Number))
-    expect(roth.find(p => p.player === 'Vogel, Devin')!.rank).toBeNull()
+    expect(pr.find(p => p.player === 'Vogel, Devin')!.rank).toBeNull() // parser keeps nuLiga's empty cell
+    expect(roth.map(p => [p.player, p.rank])).toEqual([
+      ['Binder, Felix', 1],
+      ['Friedrich, Frank', 3],
+      ['Vogel, Devin', 5],
+      ['Wiedbrauck, Fabian', 11],
+      ['Pusch, René', 33],
+      ['Burkhartsmaier, Lukas', 46],
+    ])
+    expect(rothPlayers([{ ...roth[0], rank: null }])[0].rank).toBeNull() // leading tie has nothing to inherit
   })
 
   it('parses best performances', () => {

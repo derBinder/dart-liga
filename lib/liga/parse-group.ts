@@ -85,7 +85,13 @@ export function parseBestPerformances(html: string): BestRow[] {
   return table ? parseBestTable(table) : []
 }
 
-export const rothPlayers = (rows: PlayerRow[]): PlayerRow[] => rows.filter(r => r.team.startsWith('TSG 08 Roth'))
+/** Roth rows of the full ranking. nuLiga leaves Rang empty for a tie with the row above, so carry the rank forward first. */
+export function rothPlayers(rows: PlayerRow[]): PlayerRow[] {
+  let last: number | null = null
+  return rows
+    .map(r => ({ ...r, rank: (last = r.rank ?? last) }))
+    .filter(r => r.team.startsWith('TSG 08 Roth'))
+}
 
 export function rothBest(rows: BestRow[]): BestRow[] {
   const out = new Map<string, BestRow>()
