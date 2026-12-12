@@ -10,6 +10,15 @@ import { useTeamChoice } from './use-team-choice'
 
 type Mode = 'upcoming' | 'result'
 
+// Same tokens in light and dark: muted label on the muted track, raised card for the active tab,
+// and only a soft ring for keyboard focus (shadcn's default is a heavy accent border).
+const TAB = [
+  'text-muted-foreground dark:text-muted-foreground',
+  'data-active:bg-card data-active:text-foreground data-active:shadow-sm',
+  'dark:data-active:border-transparent dark:data-active:bg-card dark:data-active:text-foreground',
+  'focus-visible:border-transparent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40',
+].join(' ')
+
 export function GamesView({ matches, teams }: { matches: Match[]; teams: RothTeam[] }) {
   const now = useNow()
   const [choice, setChoice] = useTeamChoice()
@@ -33,11 +42,15 @@ export function GamesView({ matches, teams }: { matches: Match[]; teams: RothTea
     <Tabs defaultValue="upcoming" className="gap-0">
       <div className="flex flex-col gap-2 px-4 pb-2">
         <TabsList className="w-full group-data-horizontal/tabs:h-10">
-          <TabsTrigger value="upcoming">Nächste Spiele</TabsTrigger>
-          <TabsTrigger value="result">Ergebnisse</TabsTrigger>
+          <TabsTrigger value="upcoming" className={TAB}>
+            Nächste Spiele
+          </TabsTrigger>
+          <TabsTrigger value="result" className={TAB}>
+            Ergebnisse
+          </TabsTrigger>
         </TabsList>
         <Select value={slug} onValueChange={setChoice}>
-          <SelectTrigger aria-label="Team" className="w-full data-[size=default]:h-10">
+          <SelectTrigger aria-label="Team" className="w-full text-foreground data-placeholder:text-foreground data-[size=default]:h-10">
             {/* explicit text so the prerendered trigger is not empty */}
             <SelectValue>{team ? `Roth ${team.numeral}` : 'Alle Teams'}</SelectValue>
           </SelectTrigger>

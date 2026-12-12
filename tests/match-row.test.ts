@@ -29,3 +29,12 @@ describe('match row text', () => {
     expect(matchNotes({ ...base, links: [k3, { ...dh, live: true }] })).toEqual([{ text: 'Live', live: true }])
   })
 })
+
+describe('rothScore with marker', () => {
+  it('NA/W keeps nuLiga home:away order', () => {
+    const away = byKey("211748|Finnigan's Harp Nbg. III|TSG 08 Roth II")
+    expect(rothScore({ ...away, marker: 'NA', score: { home: 12, away: 0 } })).toBe('12:0')
+    expect(rothScore({ ...away, marker: 'W', score: { home: 0, away: 12 } })).toBe('0:12')
+    expect(rothScore({ ...away, marker: null, score: { home: 0, away: 12 } })).toBe('12:0')
+  })
+})

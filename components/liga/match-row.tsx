@@ -17,7 +17,7 @@ export function MatchRow({ match: m, mode, teams }: { match: Match; mode: 'upcom
   return (
     <Link
       href={`/spiel/${encodeURIComponent(m.key)}`}
-      className={cn(ROW, 'outline-none hover:bg-muted/50 active:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring')}
+      className={cn(ROW, 'hover:bg-muted/50 active:bg-muted focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-ring')}
     >
       <span className="flex size-8 items-center justify-center rounded-full bg-muted text-xs font-semibold">
         <span aria-hidden>{numeral}</span>
@@ -27,7 +27,7 @@ export function MatchRow({ match: m, mode, teams }: { match: Match; mode: 'upcom
         <span className="block text-sm font-medium leading-snug">
           {m.rothIsHome ? 'gegen' : 'bei'} {m.rothIsHome ? m.away : m.home}
         </span>
-        <span className="block text-xs text-muted-foreground">{sub}</span>
+        <span className="block truncate text-xs text-muted-foreground">{sub}</span>
       </span>
       <span className="flex flex-col items-end gap-0.5 text-right tabular-nums">
         {mode === 'upcoming' ? (

@@ -28,11 +28,11 @@ export function outcome(m: Match): 'S' | 'U' | 'N' | null {
   return roth > other ? 'S' : roth === other ? 'U' : 'N'
 }
 
-// Roth first: an away win 4:8 reads '8:4'.
+// Roth first: an away win 4:8 reads '8:4'. NA/W rows keep nuLiga's home:away order.
 export function rothScore(m: Match): string | null {
   if (!m.score) return null
   const { home, away } = m.score
-  return m.rothIsHome ? `${home}:${away}` : `${away}:${home}`
+  return m.rothIsHome || m.marker ? `${home}:${away}` : `${away}:${home}`
 }
 
 export interface MatchNote {
