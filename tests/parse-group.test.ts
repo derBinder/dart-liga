@@ -1,0 +1,49 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import { parseBestPerformances, parsePlayerRanking, parseStandings, rothBest } from '@/lib/liga/parse-group'
+import { ParseError } from '@/lib/liga/types'
+
+const read = (f: string) => readFileSync(join(__dirname, 'fixtures', f), 'utf8')
+
+describe('parse-group', () => {
+  it('parses standings', () => {
+    const st = parseStandings(read('groupPage-211752.html'))
+    expect(st).toHaveLength(9)
+    expect(st[0]).toEqual({ rank: 1, team: 'TSG 08 Roth V', played: 7, won: 6, drawn: 0, lost: 1, games: '56:28', diff: '+28', legs: '199:132', points: '12:2', marker: 'up' })
+  })
+
+  it('parses player ranking', () => {
+    const pr = parsePlayerRanking(read('rankingPoints-211752.html'))
+    expect(pr).toHaveLength(65)
+    const roth = pr.filter(p => p.team.startsWith('TSG 08 Roth'))
+    expect(roth).toHaveLength(6)
+    expect(roth[0]).toMatchObject({ rank: 1, player: 'Binder, Felix', team: 'TSG 08 Roth V', singles: '10:1', doubles: '9:2', points: 29 })
+    expect(roth[0].personId).toEqual(expect.any(Number))
+    expect(roth.find(p => p.player === 'Vogel, Devin')!.rank).toBeNull()
+  })
+
+  it('parses best performances', () => {
+    const hf = parseBestPerformances(read('rankingHighFinishes-211752.html'))
+    expect(hf.filter(b => b.team === 'TSG 08 Roth V')[0]).toMatchObject({ count: 1, value: 108, player: 'Wiedbrauck, Fabian', team: 'TSG 08 Roth V' })
+    expect(hf.filter(b => b.personId === 2500459)).toHaveLength(4)
+    const b180 = parseBestPerformances(read('ranking180-211700.html'))
+    expect(b180.find(b => b.team === 'TSG 08 Roth')).toMatchObject({ count: 7, value: 180, player: 'Krasniqi, Armend', team: 'TSG 08 Roth' })
+    expect(b180.filter(b => b.personId === 2475219)).toHaveLength(2)
+    expect(rothBest(b180).every(b => b.team.startsWith('TSG 08 Roth'))).toBe(true)
+    expect(parseBestPerformances('<p>Keine Bestleistungen erzielt.</p>')).toEqual([])
+  })
+
+  it('merges duplicate roth rows', () => {
+    expect(rothBest([
+      { count: 1, value: 180, personId: 1, player: 'A', team: 'TSG 08 Roth' },
+      { count: 2, value: 180, personId: 1, player: 'A', team: 'TSG 08 Roth II' },
+    ])).toEqual([{ count: 2, value: 180, personId: 1, player: 'A', team: 'TSG 08 Roth II' }])
+  })
+
+  it('throws on broken pages', () => {
+    expect(() => parseStandings('<html></html>')).toThrow(ParseError)
+    expect(() => parsePlayerRanking('<html></html>')).toThrow(ParseError)
+    expect(() => parseBestPerformances('<html></html>')).toThrow(ParseError)
+  })
+})
