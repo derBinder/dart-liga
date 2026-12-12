@@ -3,7 +3,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import type { BestRow } from '@/lib/liga/parse-group'
 import type { MatchReport } from '@/lib/liga/parse-report'
 import { cn } from '@/lib/utils'
-import { HEADING, SECTION } from './match-detail'
+import { HEADING, NEW_TAB, SECTION } from './match-detail'
 
 // pos | home | legs | away
 const GAME = 'grid grid-cols-[2.25rem_1fr_auto_1fr] items-baseline gap-x-2.5 border-b px-4 py-2 text-sm tabular-nums'
@@ -51,7 +51,7 @@ function BestRows({ rows, home }: { rows: BestRow[]; home: string }) {
   )
 }
 
-function NuligaLink({ href }: { href: string }) {
+export function NuligaLink({ href }: { href: string }) {
   return (
     <a
       href={href}
@@ -61,6 +61,7 @@ function NuligaLink({ href }: { href: string }) {
     >
       Bei nuLiga ansehen
       <ExternalLink className="size-4" aria-hidden />
+      {NEW_TAB}
     </a>
   )
 }
@@ -83,7 +84,7 @@ export function ReportView({ report: r, nuligaUrl }: { report: MatchReport | nul
             Einzel und Doppel
           </h2>
           <p className="text-xs text-muted-foreground tabular-nums">
-            {!r.approved && 'vorläufig · '}Legs {r.legs}
+            Legs {r.legs}
           </p>
         </div>
         <ul>

@@ -1,7 +1,7 @@
 import { Suspense } from 'react'
 import { notFound } from 'next/navigation'
 import { BackLink } from '@/components/liga/back-link'
-import { MatchDetail, MatchDetailSkeleton } from '@/components/liga/match-detail'
+import { MatchDetail, MatchDetailSkeleton, Venue } from '@/components/liga/match-detail'
 import { ReportSkeleton, ReportView } from '@/components/liga/report-view'
 import { getReport, getSnapshot, getVenueAddress } from '@/lib/liga/data'
 import { orNull } from '@/lib/liga/fetch'
@@ -39,9 +39,20 @@ async function Detail({ params }: Pick<PageProps<'/spiel/[key]'>, 'params'>) {
   const { season, matches } = await getSnapshot()
   const m = matches.find(x => x.key === wanted)
   if (!m) notFound()
-  const address = m.venue?.locationId ? await orNull(getVenueAddress(m.venue.locationId)) : null
+  const name = m.venue?.name
+  const id = m.venue?.locationId
+  // the address is a side source in its own boundary, so it never holds up the header or the report
+  const venue = name ? (
+    id ? (
+      <Suspense fallback={<Venue name={name} address={null} />}>
+        <VenueWithAddress name={name} locationId={id} />
+      </Suspense>
+    ) : (
+      <Venue name={name} address={null} />
+    )
+  ) : null
   return (
-    <MatchDetail match={m} league={leagueOf(m, season.teams)} address={address}>
+    <MatchDetail match={m} league={leagueOf(m, season.teams)} venue={venue}>
       {m.report && (
         <Suspense fallback={<ReportSkeleton />}>
           <Report r={m.report} />
@@ -49,6 +60,10 @@ async function Detail({ params }: Pick<PageProps<'/spiel/[key]'>, 'params'>) {
       )}
     </MatchDetail>
   )
+}
+
+async function VenueWithAddress({ name, locationId }: { name: string; locationId: number }) {
+  return <Venue name={name} address={await orNull(getVenueAddress(locationId))} />
 }
 
 async function Report({ r }: { r: NonNullable<Match['report']> }) {

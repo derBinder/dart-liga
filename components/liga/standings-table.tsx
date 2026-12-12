@@ -2,6 +2,7 @@ import { ArrowDown, ArrowUp } from 'lucide-react'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import type { StandingRow } from '@/lib/liga/parse-group'
 import { cn } from '@/lib/utils'
+import { Abbr, ROW_HEAD } from './table-parts'
 
 // Rang, Team, Sp, Legs, Pkt fit a phone; the rest sits to the right behind horizontal scroll.
 const COLS: { label: string; name?: string; value: (r: StandingRow) => string | number; strong?: boolean }[] = [
@@ -25,15 +26,16 @@ function Marker({ marker }: { marker: StandingRow['marker'] }) {
 export function StandingsTable({ rows, team }: { rows: StandingRow[]; team: string }) {
   return (
     <Table className="tabular-nums">
+      <caption className="sr-only">Tabelle</caption>
       <TableHeader>
         <TableRow className="hover:bg-transparent">
-          <TableHead aria-label="Rang" className="pl-4 text-xs text-muted-foreground">
-            #
+          <TableHead className="pl-4 text-xs text-muted-foreground">
+            <Abbr short="#" full="Rang" />
           </TableHead>
           <TableHead className="text-xs text-muted-foreground">Team</TableHead>
           {COLS.map(c => (
-            <TableHead key={c.label} aria-label={c.name} className="text-right text-xs text-muted-foreground last:pr-4">
-              {c.label}
+            <TableHead key={c.label} className="text-right text-xs text-muted-foreground last:pr-4">
+              {c.name ? <Abbr short={c.label} full={c.name} /> : c.label}
             </TableHead>
           ))}
         </TableRow>
@@ -49,7 +51,9 @@ export function StandingsTable({ rows, team }: { rows: StandingRow[]; team: stri
                   <Marker marker={r.marker} />
                 </span>
               </TableCell>
-              <TableCell className={cn('min-w-36 py-2.5 whitespace-normal', me && 'font-semibold')}>{r.team}</TableCell>
+              <th scope="row" className={cn(ROW_HEAD, 'min-w-36', me && 'font-semibold')}>
+                {r.team}
+              </th>
               {COLS.map(c => (
                 <TableCell key={c.label} className={cn('py-2.5 text-right last:pr-4', c.strong && 'font-semibold')}>
                   {c.value(r)}

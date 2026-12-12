@@ -1,6 +1,7 @@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import type { BestRow, PlayerRow } from '@/lib/liga/parse-group'
 import { cn } from '@/lib/utils'
+import { Abbr, ROW_HEAD } from './table-parts'
 import { HEADING } from './match-detail'
 
 const TITLE = cn(HEADING, 'border-b px-4 pt-5 pb-2')
@@ -36,17 +37,17 @@ export function PlayersView({ players, best180, bestHf }: { players: PlayerRow[]
           <h2 id="rangliste" className={TITLE}>
             Rangliste
           </h2>
-          <Table className="tabular-nums">
+          <Table aria-labelledby="rangliste" className="tabular-nums">
             <TableHeader>
               <TableRow className="hover:bg-transparent">
-                <TableHead aria-label="Rang" className={cn(HEAD, 'pl-4')}>
-                  #
+                <TableHead className={cn(HEAD, 'pl-4')}>
+                  <Abbr short="#" full="Rang" />
                 </TableHead>
                 <TableHead className={HEAD}>Spieler</TableHead>
                 <TableHead className={cn(HEAD, 'text-right')}>Einzel</TableHead>
                 <TableHead className={cn(HEAD, 'text-right')}>Doppel</TableHead>
-                <TableHead aria-label="Punkte" className={cn(HEAD, 'pr-4 text-right')}>
-                  Pkt
+                <TableHead className={cn(HEAD, 'pr-4 text-right')}>
+                  <Abbr short="Pkt" full="Punkte" />
                 </TableHead>
               </TableRow>
             </TableHeader>
@@ -54,7 +55,9 @@ export function PlayersView({ players, best180, bestHf }: { players: PlayerRow[]
               {players.map(p => (
                 <TableRow key={p.personId ?? p.player} className="hover:bg-transparent">
                   <TableCell className="py-2.5 pl-4 text-muted-foreground">{p.rank ?? '–'}</TableCell>
-                  <TableCell className="py-2.5 whitespace-normal">{p.player}</TableCell>
+                  <th scope="row" className={ROW_HEAD}>
+                    {p.player}
+                  </th>
                   <TableCell className="py-2.5 text-right">{p.singles}</TableCell>
                   <TableCell className="py-2.5 text-right">{p.doubles}</TableCell>
                   <TableCell className="py-2.5 pr-4 text-right font-semibold">{p.points}</TableCell>

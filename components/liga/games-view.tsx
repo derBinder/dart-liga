@@ -2,22 +2,18 @@
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { cn } from '@/lib/utils'
 import { berlinToday, dayLabel, filterByTeam, splitMatches } from '@/lib/liga/client'
 import type { Match, RothTeam } from '@/lib/liga/types'
+import { SEGMENT, TRACK } from './league-tabs'
 import { MatchRow, ROW } from './match-row'
 import { useNow } from './use-now'
 import { useTeamChoice } from './use-team-choice'
 
 type Mode = 'upcoming' | 'result'
 
-// Same tokens in light and dark: muted label on the muted track, raised card for the active tab,
-// and only a soft ring for keyboard focus (shadcn's default is a heavy accent border).
-const TAB = [
-  'text-muted-foreground dark:text-muted-foreground',
-  'data-active:bg-card data-active:text-foreground data-active:shadow-sm',
-  'dark:data-active:border-transparent dark:data-active:bg-card dark:data-active:text-foreground',
-  'focus-visible:border-transparent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40',
-].join(' ')
+// Shared segment look; the rest cancels TabsTrigger's own focus ring and dark active styles.
+const TAB = cn(SEGMENT, 'focus-visible:border-transparent focus-visible:ring-0 dark:data-active:border-transparent dark:data-active:bg-card')
 
 export function GamesView({ matches, teams }: { matches: Match[]; teams: RothTeam[] }) {
   const now = useNow()
@@ -41,7 +37,7 @@ export function GamesView({ matches, teams }: { matches: Match[]; teams: RothTea
   return (
     <Tabs defaultValue="upcoming" className="gap-0">
       <div className="flex flex-col gap-2 px-4 pb-2">
-        <TabsList className="w-full group-data-horizontal/tabs:h-10">
+        <TabsList className={cn(TRACK, 'w-full group-data-horizontal/tabs:h-10')}>
           <TabsTrigger value="upcoming" className={TAB}>
             Nächste Spiele
           </TabsTrigger>

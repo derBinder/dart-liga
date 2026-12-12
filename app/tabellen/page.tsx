@@ -1,3 +1,4 @@
+import { NEW_TAB } from '@/components/liga/match-detail'
 import { PageHeader } from '@/components/liga/page-header'
 import { TeamList } from '@/components/liga/team-list'
 import { getSeason } from '@/lib/liga/data'
@@ -18,6 +19,7 @@ export default async function Page() {
           className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-foreground"
         >
           nuLiga (BDV)
+          {NEW_TAB}
         </a>
         , Darthelfer, 3K
       </p>

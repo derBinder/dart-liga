@@ -25,6 +25,7 @@ export function InstallHint() {
       const t = setTimeout(() => setMode('ios'), 0) // async: lint forbids sync setState in effect
       return () => clearTimeout(t)
     }
+    // shortcut: a beforeinstallprompt fired before hydration is missed; listen in an inline head script if that shows up.
     const onPrompt = (e: Event) => {
       e.preventDefault()
       setPromptEvent(e as InstallPromptEvent)
@@ -43,8 +44,12 @@ export function InstallHint() {
     setMode(null)
   }
   const install = async () => {
-    await promptEvent?.prompt()
-    setMode(null) // hidden for this session only; not persisted
+    try {
+      await promptEvent?.prompt()
+    } catch {
+    } finally {
+      setMode(null) // hidden for this session only; not persisted
+    }
   }
 
   return (

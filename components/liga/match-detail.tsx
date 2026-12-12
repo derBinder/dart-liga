@@ -10,6 +10,8 @@ import { ResultMark } from './result-mark'
 export const SECTION = 'border-t px-4 py-4'
 export const HEADING = 'text-xs font-medium text-muted-foreground'
 
+export const NEW_TAB = <span className="sr-only">(öffnet neuen Tab)</span>
+
 const LINK_LABEL = { darthelfer: 'Bei Darthelfer ansehen', '3k': 'Bei 3K ansehen' }
 
 const routeUrl = (a: VenueAddress) =>
@@ -18,12 +20,13 @@ const routeUrl = (a: VenueAddress) =>
 export function MatchDetail({
   match: m,
   league,
-  address,
+  venue,
   children,
 }: {
   match: Match
   league: string
-  address: VenueAddress | null
+  /** null when nuLiga names no venue */
+  venue: ReactNode
   children?: ReactNode
 }) {
   return (
@@ -52,36 +55,17 @@ export function MatchDetail({
 
       <section className={SECTION}>
         <h2 className={HEADING}>Spielort</h2>
-        {m.venue?.name ? (
-          <div className="mt-1 flex items-center justify-between gap-3">
-            <div className="min-w-0 text-sm">
-              <p className="font-medium">{m.venue.name}</p>
-              {address && (
-                <p className="text-muted-foreground">
-                  {address.street}, {address.zip} {address.city}
-                </p>
-              )}
-            </div>
-            {address && (
-              <Button asChild variant="outline" size="lg">
-                <a href={routeUrl(address)} target="_blank" rel="noopener noreferrer">
-                  Route
-                </a>
-              </Button>
-            )}
-          </div>
-        ) : (
-          <p className="mt-1 text-sm text-muted-foreground">Kein Spielort angegeben</p>
-        )}
+        {venue ?? <p className="mt-1 text-sm text-muted-foreground">Kein Spielort angegeben</p>}
       </section>
 
       {m.links.length > 0 && (
         <section className={`${SECTION} flex flex-wrap gap-2`} aria-label="Statistik">
           {m.links.map(l => (
-            <Button key={l.url} asChild variant={l.live ? 'default' : 'outline'} size="lg">
+            <Button key={l.url} asChild variant={l.live ? 'default' : 'outline'} size="lg" className="h-11">
               <a href={l.url} target="_blank" rel="noopener noreferrer">
                 {l.live ? 'Live verfolgen' : LINK_LABEL[l.source]}
                 <ExternalLink aria-hidden />
+                {NEW_TAB}
               </a>
             </Button>
           ))}
@@ -90,6 +74,31 @@ export function MatchDetail({
 
       {children}
     </>
+  )
+}
+
+/** Venue name, plus address and route once the address lookup is in. */
+export function Venue({ name, address }: { name: string; address: VenueAddress | null }) {
+  return (
+    <div className="mt-1 flex items-center justify-between gap-3">
+      <div className="min-w-0 text-sm">
+        <p className="font-medium">{name}</p>
+        {address && (
+          <p className="text-muted-foreground">
+            {address.street}, {address.zip} {address.city}
+          </p>
+        )}
+      </div>
+      {address && (
+        <Button asChild variant="outline" size="lg" className="h-11">
+          <a href={routeUrl(address)} target="_blank" rel="noopener noreferrer">
+            Route
+            <ExternalLink aria-hidden />
+            {NEW_TAB}
+          </a>
+        </Button>
+      )}
+    </div>
   )
 }
 

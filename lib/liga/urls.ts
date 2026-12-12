@@ -7,6 +7,7 @@ const deDate = (iso: string) => iso.split('-').reverse().join('.')
 
 export const nuliga = {
   clubTeams: () => url('clubTeams', { club: CLUB }),
+  clubInfo: () => url('clubInfoDisplay', { club: CLUB }),
   clubMeetings: (from: string, to: string) =>
     url('clubMeetings', { club: CLUB, searchType: 1, searchTimeRangeFrom: deDate(from), searchTimeRangeTo: deDate(to) }),
   groupPage: (championship: string, groupId: number) => url('groupPage', { championship, group: groupId }),
