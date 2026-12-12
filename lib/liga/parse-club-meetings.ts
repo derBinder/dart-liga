@@ -10,8 +10,7 @@ export function parseClubMeetings(html: string, teams: RothTeam[]): Match[] {
   const root = parse(html)
   const table = root.querySelector('table.result-set')
   if (!table) {
-    // Page without matches still has the search form; anything else is an error page.
-    if (root.querySelector('form.search-query')) return []
+    if (normalizeName(root.text).includes('keine Begegnungen gefunden')) return []
     throw new ParseError('Keine Spieltabelle in clubMeetings')
   }
   const rows = table.querySelectorAll('tr')

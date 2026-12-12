@@ -55,4 +55,14 @@ describe('parseClubMeetings', () => {
     expect(parseClubMeetings(read('clubMeetings-empty.html'), teams)).toEqual([])
     expect(() => parseClubMeetings('<html><body>Wartung</body></html>', teams)).toThrow(ParseError)
   })
+
+  it('rejects a page with only the search form', () => {
+    expect(() => parseClubMeetings('<html><body><form class="search-query"></form></body></html>', teams)).toThrow(ParseError)
+  })
+
+  it('reads NA/W markers and ignores unknown ones', () => {
+    const row = (m: string) => `<tr><td>Sa</td><td>12.12.2026</td><td>19:00</td><td></td><td>5. Bezirksliga</td><td>TSG 08 Roth V</td><td>Gegner</td><td></td><td>&nbsp;</td><td>${m}</td><td></td></tr>`
+    const html = `<table class="result-set"><tr><th>Tag</th><th>Datum</th><th>Zeit</th><th>Ort</th><th>Liga</th><th>Heimmannschaft</th><th>Gastmannschaft</th><th>Spiele</th><th></th><th></th><th></th></tr>${['NA', 'W', 'X'].map(row).join('')}</table>`
+    expect(parseClubMeetings(html, teams).map(m => m.marker)).toEqual(['NA', 'W', null])
+  })
 })
