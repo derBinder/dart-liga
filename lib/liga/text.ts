@@ -27,3 +27,24 @@ export function outcome(m: Match): 'S' | 'U' | 'N' | null {
   const other = m.rothIsHome ? m.score.away : m.score.home
   return roth > other ? 'S' : roth === other ? 'U' : 'N'
 }
+
+// Roth first: an away win 4:8 reads '8:4'.
+export function rothScore(m: Match): string | null {
+  if (!m.score) return null
+  const { home, away } = m.score
+  return m.rothIsHome ? `${home}:${away}` : `${away}:${home}`
+}
+
+export interface MatchNote {
+  text: string
+  live?: true
+}
+
+export function matchNotes(m: Match): MatchNote[] {
+  const notes: MatchNote[] = []
+  if (m.rescheduledFrom) notes.push({ text: 'verlegt' })
+  if (m.score && !m.approved) notes.push({ text: 'vorläufig' })
+  if (m.links.some(l => l.live)) notes.push({ text: 'Live', live: true })
+  else if (m.links[0]) notes.push({ text: m.links[0].source === '3k' ? '3K' : 'Darthelfer' })
+  return notes
+}
