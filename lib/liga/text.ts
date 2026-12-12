@@ -1,9 +1,9 @@
-import type { Match, Numeral } from './types'
+import { ParseError, type Match, type Numeral } from './types'
 
 const NUMERALS: Numeral[] = ['I', 'II', 'III', 'IV', 'V', 'VI']
 
 export function normalizeName(s: string): string {
-  return s.replace(/‎/g, '').replace(/\s+/g, ' ').trim()
+  return s.replace(/\u200E/g, '').replace(/\s+/g, ' ').trim()
 }
 
 export function rothTeamOf(name: string): Numeral | null {
@@ -16,6 +16,7 @@ export function slugOf(n: Numeral): string {
 }
 
 export function germanDateToIso(s: string): string {
+  if (!/^\d{1,2}\.\d{1,2}\.\d{4}$/.test(s)) throw new ParseError(`Ungültiges Datum: ${s}`)
   const [d, m, y] = s.split('.')
   return `${y}-${m.padStart(2, '0')}-${d.padStart(2, '0')}`
 }

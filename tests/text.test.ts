@@ -1,3 +1,4 @@
+import { ParseError } from '@/lib/liga/types'
 import { describe, expect, it } from 'vitest'
 import { germanDateToIso, normalizeName, outcome, rothTeamOf, slugOf } from '@/lib/liga/text'
 import type { Match } from '@/lib/liga/types'
@@ -28,6 +29,8 @@ describe('text helpers', () => {
   it('germanDateToIso', () => {
     expect(germanDateToIso('13.12.2026')).toBe('2026-12-13')
     expect(germanDateToIso('1.2.2027')).toBe('2027-02-01')
+    expect(() => germanDateToIso('')).toThrow(ParseError)
+    expect(() => germanDateToIso('13.12.26')).toThrow(ParseError)
   })
   it('outcome', () => {
     expect(outcome(m('X', 'TSG 08 Roth', { home: 4, away: 8 }, null, false))).toBe('S')
