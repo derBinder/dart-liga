@@ -1,0 +1,97 @@
+{
+ "liveTournaments": [
+  {
+   "id": "650dae46-db63-4dbe-baff-21cbc5e20436",
+   "bezeichnung": "ASV Fürth e.V. III vs. 1. ‎FC Pleinfeld Red Darters II",
+   "beginn": "2026-12-12T19:00:00",
+   "beginnString": "12.12.2026",
+   "eventOperatorId": "85ffd143-bab7-4328-9a15-db97fe38b2fb"
+  },
+  {
+   "id": "ec59fc77-2869-4005-897a-c95bb806c959",
+   "bezeichnung": "Weihnachtsfeier DC22Zell",
+   "beginn": "2026-12-12T18:30:00",
+   "beginnString": "12.12.2026",
+   "eventOperatorId": "df7bbbcc-93ae-41ad-8877-e0064fe0b002"
+  },
+  {
+   "id": "333ca563-a262-4520-8707-e97723a68836",
+   "bezeichnung": "Dart Club Höchstadt II vs. ASV Veitsbronn- Siegelsdorf e.V.",
+   "beginn": "2026-12-12T20:00:00",
+   "beginnString": "12.12.2026",
+   "eventOperatorId": "a3bfb5df-c7c2-4909-b76a-8570ef28418b"
+  }
+ ],
+ "tournaments": [
+  {
+   "id": "a53fe99d-4549-4b67-bf5c-82ab774190fc",
+   "bezeichnung": "ASV Fürth e.V. IV vs. TSG 08 Roth V",
+   "beginn": "2026-12-12T15:00:00",
+   "beginnString": "12.12.2026",
+   "eventOperatorId": "85ffd143-bab7-4328-9a15-db97fe38b2fb"
+  },
+  {
+   "id": "3062afa7-a744-497a-bb4f-3292e93fc4c2",
+   "bezeichnung": "DC Alfalter III vs. TSG 08 Roth V",
+   "beginn": "2027-01-22T20:00:00",
+   "beginnString": "22.01.2027",
+   "eventOperatorId": "10734a83-3369-4ed9-a1ab-ab8372054808"
+  },
+  {
+   "id": "2f1637cb-0eda-44dc-a430-531436871395",
+   "bezeichnung": "Dartverein Erlangen e.V. II vs. TSG 08 Roth",
+   "beginn": "2027-02-06T19:00:00",
+   "beginnString": "06.02.2027",
+   "eventOperatorId": "5e0d661e-bf33-4b28-87f1-93aeff3aa431"
+  },
+  {
+   "id": "51595b00-30b1-42d7-8e32-7ce6acc5028e",
+   "bezeichnung": "DC Flying Eagles vs. TSG 08 Roth II",
+   "beginn": "2027-02-27T19:00:00",
+   "beginnString": "27.02.2027",
+   "eventOperatorId": "e77e25ce-9de8-4317-8bc6-86cff0689591"
+  },
+  {
+   "id": "0f78319d-186a-4904-8b5d-e7c4ebadf266",
+   "bezeichnung": "TSV Schnelldorf vs. TSG 08 Roth VI",
+   "beginn": "2027-03-06T19:00:00",
+   "beginnString": "06.03.2027",
+   "eventOperatorId": "9cca2936-10af-4ca2-ab91-507ac2a80615"
+  },
+  {
+   "id": "bad11866-ac96-476b-8dfd-a703ec05fbe7",
+   "bezeichnung": "Dartdragons Moosbach vs. TSG 08 Roth",
+   "beginn": "2027-04-03T19:00:00",
+   "beginnString": "03.04.2027",
+   "eventOperatorId": "ce63da7c-2174-422a-a465-3f487e00c1c7"
+  },
+  {
+   "id": "f873157f-bfe8-40ec-97ad-c792a7bacb1a",
+   "bezeichnung": "ASV Darters Biberttal vs. TSG 08 Roth V",
+   "beginn": "2027-05-16T16:00:00",
+   "beginnString": "16.05.2027",
+   "eventOperatorId": "1d68b915-9bf9-4a45-ba7e-24096be834c9"
+  },
+  {
+   "id": "b923ca76-1325-4e3f-bfa6-d314aa63650e",
+   "bezeichnung": "WNF 26 BOOS",
+   "beginn": "2026-12-11T10:30:00",
+   "beginnString": "11.12.2026",
+   "eventOperatorId": "e7f340c4-dd48-4a9e-aa27-2edfafdbf620"
+  },
+  {
+   "id": "f37d2de6-bc5d-4c39-9b21-3da9ef7ff3b4",
+   "bezeichnung": "Blue Bulls Ellingen vs. Kangaroots V",
+   "beginn": "2026-12-11T19:00:00",
+   "beginnString": "11.12.2026",
+   "eventOperatorId": "adeb9e43-2730-4912-89bb-486345b283f1"
+  },
+  {
+   "id": "61c5e577-0cdc-4a54-9db9-5cb768e0657c",
+   "bezeichnung": "Steeldart Academy Weiden vs. 1. DC Regensburg IV",
+   "beginn": "2026-12-11T19:00:00",
+   "beginnString": "11.12.2026",
+   "eventOperatorId": "e72836d6-4082-4c59-a3dc-d76453925305"
+  }
+ ]
+}

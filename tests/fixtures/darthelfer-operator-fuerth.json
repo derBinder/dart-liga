@@ -1,0 +1,48 @@
+{
+ "allTournamentsStarted": [
+  {
+   "id": "650dae46-db63-4dbe-baff-21cbc5e20436",
+   "bezeichnung": "ASV Fürth e.V. III vs. 1. ‎FC Pleinfeld Red Darters II",
+   "beginn": null,
+   "beginnString": "12.12.2026",
+   "eventOperatorId": "85ffd143-bab7-4328-9a15-db97fe38b2fb"
+  }
+ ],
+ "allTournamentsClosed": [
+  {
+   "id": "a53fe99d-4549-4b67-bf5c-82ab774190fc",
+   "bezeichnung": "ASV Fürth e.V. IV vs. TSG 08 Roth V",
+   "beginn": null,
+   "beginnString": "12.12.2026",
+   "eventOperatorId": "85ffd143-bab7-4328-9a15-db97fe38b2fb"
+  },
+  {
+   "id": "474edc41-87cd-4d97-ad8f-6433a5b3661c",
+   "bezeichnung": "ASV Fürth e.V. III vs. TSG 08 Roth IV",
+   "beginn": null,
+   "beginnString": "17.04.2026",
+   "eventOperatorId": "85ffd143-bab7-4328-9a15-db97fe38b2fb"
+  },
+  {
+   "id": "3b1bb779-884c-4993-91e8-57862bb8131a",
+   "bezeichnung": "ASV Fürth Competition Round Robin",
+   "beginn": null,
+   "beginnString": "10.12.2026",
+   "eventOperatorId": "85ffd143-bab7-4328-9a15-db97fe38b2fb"
+  },
+  {
+   "id": "ebd6086e-b21f-445a-9a8e-d74b1eb03fcb",
+   "bezeichnung": "ASV Fürth e.V. vs. DC Torpedo Erlangen III",
+   "beginn": null,
+   "beginnString": "05.12.2026",
+   "eventOperatorId": "85ffd143-bab7-4328-9a15-db97fe38b2fb"
+  },
+  {
+   "id": "d5bd5e01-781e-42b7-87ff-f30a4a64971a",
+   "bezeichnung": "ASV Fürth e.V. V vs. Sportverein Alfeld e.V.",
+   "beginn": null,
+   "beginnString": "04.12.2026",
+   "eventOperatorId": "85ffd143-bab7-4328-9a15-db97fe38b2fb"
+  }
+ ]
+}
