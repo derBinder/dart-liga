@@ -1,12 +1,21 @@
 import { parse, type HTMLElement } from 'node-html-parser'
 import { cellText } from './html'
 import { normalizeName } from './text'
-import { parseBestTable, players, type BestRow } from './parse-group'
+import { parseBestTable, type BestRow } from './parse-group'
 import { ParseError } from './types'
 
-export interface ReportGame { pos: string; home: string[]; away: string[]; legs: string; winner: 'home' | 'away' }
+export interface Person { name: string; personId: number | null; roth: boolean }
+export interface ReportGame { pos: string; home: Person[]; away: Person[]; legs: string; winner: 'home' | 'away' }
 export interface MatchReport { home: string; away: string; result: string; legs: string; games: ReportGame[]; approved: boolean; oneEighties: BestRow[]; highFinishes: BestRow[]; lowDarts: BestRow[] }
 export interface VenueAddress { street: string; zip: string; city: string }
+
+/** One entry per <a>: a doubles cell links both players. */
+const persons = (td: HTMLElement): Person[] =>
+  td.querySelectorAll('a').flatMap(a => {
+    const name = cellText(a)
+    const q = new URL(a.getAttribute('href') ?? '', 'https://x').searchParams
+    return name ? [{ name, personId: Number(q.get('person')) || null, roth: q.get('club') === '2362' }] : []
+  })
 
 const EMPTY = 'Keine Bestleistungen erzielt.'
 
@@ -40,7 +49,7 @@ export function parseReport(html: string): MatchReport {
     } else if (t.length >= 5 && t[0]) {
       const sets = t[t.length - 2].split(':').map(Number)
       if (sets.length !== 2 || sets.some(Number.isNaN) || sets[0] === sets[1]) throw new ParseError(`Satzergebnis in ${t[0]} unlesbar`)
-      games.push({ pos: t[0], home: players(tds[1]), away: players(tds[2]), legs: t[3], winner: sets[0] > sets[1] ? 'home' : 'away' })
+      games.push({ pos: t[0], home: persons(tds[1]), away: persons(tds[2]), legs: t[3], winner: sets[0] > sets[1] ? 'home' : 'away' })
     }
   }
   if (!games.length || !legs || !result) throw new ParseError('Spielbericht ohne Spiele oder Ergebniszeile')

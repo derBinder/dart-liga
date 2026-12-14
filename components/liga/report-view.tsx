@@ -1,7 +1,7 @@
 import { ExternalLink } from 'lucide-react'
 import { Skeleton } from '@/components/ui/skeleton'
 import type { BestRow } from '@/lib/liga/parse-group'
-import type { MatchReport, ReportGame } from '@/lib/liga/parse-report'
+import type { MatchReport, Person, ReportGame } from '@/lib/liga/parse-report'
 import { cn } from '@/lib/utils'
 import { HEADING, NEW_TAB, SECTION } from './match-detail'
 
@@ -33,11 +33,11 @@ const sumLegs = (games: ReportGame[]) => {
   return `${h}:${a}`
 }
 
-const Players = ({ names, won, end }: { names: string[]; won: boolean; end?: boolean }) => (
+const Players = ({ names, won, end }: { names: Person[]; won: boolean; end?: boolean }) => (
   <span className={cn('min-w-0 break-words', won && 'font-semibold', end && 'text-right')}>
-    {names.map(n => (
-      <span key={n} className="block">
-        {n}
+    {names.map(p => (
+      <span key={p.name} className="block">
+        {p.name}
       </span>
     ))}
   </span>

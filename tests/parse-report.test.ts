@@ -11,8 +11,8 @@ describe('parse-report', () => {
   it('parses header, games and approval', () => {
     expect(r).toMatchObject({ home: 'Dartfreunde Wassermungenau', away: 'TSG 08 Roth V', result: '9:3', legs: '31:15', approved: true })
     expect(r.games).toHaveLength(12)
-    expect(r.games[0]).toEqual({ pos: '1-1', home: ['Selz, Fabian'], away: ['Friedrich, Frank'], legs: '3:1', winner: 'home' })
-    expect(r.games.find(g => g.pos === 'D1-D1')!.home).toEqual(['Endner, Markus', 'Wagner, Andreas'])
+    expect(r.games[0]).toEqual({ pos: '1-1', home: [{ name: 'Selz, Fabian', personId: 2548366, roth: false }], away: [{ name: 'Friedrich, Frank', personId: 2493102, roth: true }], legs: '3:1', winner: 'home' })
+    expect(r.games.find(g => g.pos === 'D1-D1')!.home.map(p => p.name)).toEqual(['Endner, Markus', 'Wagner, Andreas'])
     expect(r.games.find(g => g.pos === 'D4-D4')!.winner).toBe('away')
   })
   it('an unapproved report is not approved', () => {
