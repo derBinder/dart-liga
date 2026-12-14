@@ -1,19 +1,30 @@
 'use client'
+import { useEffect, useSyncExternalStore } from 'react'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { useMe } from './use-me'
 
 const FOCUS = 'focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring'
+const noop = () => () => {}
 
-/** Own season: 'Nicht du? Ändern'; anyone else: 'Das bin ich'. */
+/** Own season: 'Nicht du? Ändern'; anyone else: 'Das bin ich'. mine comes from the route; the stored choice is only known after mount. */
 export function MeActions({ id, mine }: { id: number; mine: boolean }) {
-  const [, setMe] = useMe()
+  const mounted = useSyncExternalStore(noop, () => true, () => false)
+  const [me, setMe] = useMe()
   const router = useRouter()
+  // a shared /meine-saison link of someone else: show it as their season, never as mine
+  const foreign = mine && me != null && me !== id
+  useEffect(() => {
+    if (foreign) router.replace(`/spieler/${id}`)
+  }, [foreign, id, router])
+
+  if (foreign || (!mine && me === id)) return null
   if (mine) return <ChooseOther>Nicht du? Ändern</ChooseOther>
   return (
     <Button
       variant="outline"
-      className={`h-11 px-4 ${FOCUS}`}
+      // hidden until mount, so the own player never sees it flash before the stored choice is read
+      className={`h-11 px-4 ${FOCUS} ${mounted ? '' : 'invisible'}`}
       onClick={() => {
         setMe(id)
         router.replace(`/meine-saison/${id}`)

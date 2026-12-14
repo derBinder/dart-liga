@@ -43,6 +43,7 @@ const tableOf = (els: HTMLElement[]) => els.flatMap(e => (e.tagName === 'TABLE' 
 function parseGames(table: HTMLElement | undefined, kind: PlayerGame['kind']): PlayerGame[] {
   if (!table) return []
   const games: PlayerGame[] = []
+  let rows = 0
   let league = '', round: string | null = null
   let date = '', meetingId: number | null = null, groupId: number | null = null, teamResult: string | null = null, opponentTeam: string | null = null
   for (const tr of table.querySelectorAll('tr')) {
@@ -56,17 +57,14 @@ function parseGames(table: HTMLElement | undefined, kind: PlayerGame['kind']): P
     }
     const tds = tr.querySelectorAll('td')
     if (!tds.length) continue
-    const names = (td: HTMLElement) => td.querySelectorAll('a').map(cellText)
+    rows++
+    const names = (td: HTMLElement | undefined) => td?.querySelectorAll('a').map(cellText) ?? []
     const text = tds.map(cellText)
-    const first = kind === 'single' ? 2 : 3
-    const legs = text.slice(first, first + 6).find(t => /^\d+:\d+$/.test(t))
-    const [a, b] = legs?.split(':').map(Number) ?? []
-    if (!legs || a === b) throw new ParseError(`Satzergebnis in Spielerseite unlesbar (${text[0]})`)
-    const people = names(tds[1])
-    const opponents = kind === 'single' ? people : names(tds[2])
-    if (!people.length || (kind === 'double' && !opponents.length)) throw new ParseError('Spielername in Spielerseite fehlt')
-    if (text[0]) date = germanDateToIso(text[0])
-    if (!date) throw new ParseError('Datum in Spielerseite fehlt')
+    // a dated row starts a new day: update the carried day before a skip, so later rows of the day keep it
+    if (text[0]) {
+      date = /^\d{1,2}\.\d{1,2}\.\d{4}$/.test(text[0]) ? germanDateToIso(text[0]) : ''
+      meetingId = groupId = teamResult = opponentTeam = null
+    }
     const result = tds[tds.length - 1]
     if (text[tds.length - 1]) {
       teamResult = text[tds.length - 1]
@@ -75,8 +73,19 @@ function parseGames(table: HTMLElement | undefined, kind: PlayerGame['kind']): P
       groupId = Number(/group=(\d+)/.exec(href)?.[1]) || null
     }
     if (kind === 'single' && text[tds.length - 2]) opponentTeam = text[tds.length - 2]
-    games.push({ kind, date, meetingId, groupId, league, round, opponents, partner: kind === 'double' ? people[0] : null, opponentTeam: kind === 'single' ? opponentTeam : null, teamResult, legs, won: a > b })
+    const first = kind === 'single' ? 2 : 3
+    const legs = text.slice(first, first + 6).find(t => /^\d+:\d+$/.test(t))
+    const [a, b] = legs?.split(':').map(Number) ?? []
+    if (!legs || a === b || !date) {
+      // walkover or broken row: drop this game only, the rest of the season stays
+      console.warn(`Spielerseite: ${kind === 'single' ? 'Einzel' : 'Doppel'} vom ${date || text[0] || 'unbekannten Datum'} übersprungen (Sätze unlesbar)`)
+      continue
+    }
+    const people = names(tds[1])
+    const opponents = kind === 'single' ? people : names(tds[2])
+    games.push({ kind, date, meetingId, groupId, league, round, opponents, partner: kind === 'double' ? (people[0] ?? null) : null, opponentTeam: kind === 'single' ? opponentTeam : null, teamResult, legs, won: a > b })
   }
+  if (rows && !games.length) throw new ParseError(`Keine lesbaren ${kind === 'single' ? 'Einzel' : 'Doppel'} in Spielerseite`)
   return games
 }
 

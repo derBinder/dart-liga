@@ -22,8 +22,8 @@ function getSnapshot(): number | null {
   }
 }
 
-/** The nuLiga person id of the player using this phone, or null. */
-export function useMe(): [number | null, (id: number | null) => void] {
+/** The nuLiga person id of the player using this phone, or null. The setter returns false when storage is blocked and the choice did not stick. */
+export function useMe(): [number | null, (id: number | null) => boolean] {
   const value = useSyncExternalStore(subscribe, getSnapshot, () => null)
   const set = useCallback((id: number | null) => {
     try {
@@ -31,6 +31,7 @@ export function useMe(): [number | null, (id: number | null) => void] {
       else localStorage.setItem(KEY, String(id))
     } catch {}
     listeners.forEach(l => l())
+    return getSnapshot() === id
   }, [])
   return [value, set]
 }

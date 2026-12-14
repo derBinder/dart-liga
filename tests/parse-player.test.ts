@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { parsePlayerSeason } from '@/lib/liga/parse-player'
 import { ParseError } from '@/lib/liga/types'
 
@@ -39,6 +39,32 @@ describe('parse-player', () => {
   it('returns no games when the sections are missing', () => {
     const from = html.indexOf('<h2>Einzel-Spiele</h2>'), to = html.lastIndexOf('<h2>', html.indexOf('Bestleistungen 180er'))
     expect(parsePlayerSeason(html.slice(0, from) + html.slice(to)).games).toEqual([])
+  })
+  it('keeps a game without opponent link', () => {
+    const r = parsePlayerSeason(html.replace(/<a [^>]*>Arnold, Christian<\/a>/, ''))
+    const single = r.games.filter(g => g.kind === 'single')
+    expect(single).toHaveLength(13)
+    expect(single[0]).toMatchObject({ date: '2026-09-20', opponents: [], legs: '3:0', teamResult: '11:1' })
+  })
+  it('skips a game with unreadable sets but keeps its day', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const r = parsePlayerSeason(html.replace('<td>3:0</td>', '<td>w.o.</td>'))
+    const single = r.games.filter(g => g.kind === 'single')
+    expect(single).toHaveLength(12)
+    expect(single[0]).toMatchObject({ date: '2026-09-20', meetingId: 6113274, groupId: 211752, teamResult: '11:1', opponentTeam: 'DC Alfalter III', opponents: ['Wälzlein, Markus'] })
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('2026-09-20'))
+    warn.mockRestore()
+  })
+  it('throws when no game of a table is readable', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    expect(() => parsePlayerSeason(html.replace(/<td>\d:\d<\/td>/g, '<td>&nbsp;</td>'))).toThrow(ParseError)
+    warn.mockRestore()
+  })
+  it('does not carry a day result into the next day', () => {
+    const r = parsePlayerSeason(html.replace(/<a [^>]*meeting=6113256[^>]*>9:3<\/a>/, ''))
+    const day = r.games.filter(g => g.kind === 'single' && g.date === '2026-09-26')
+    expect(day.length).toBeGreaterThan(0)
+    for (const g of day) expect(g).toMatchObject({ meetingId: null, groupId: null, teamResult: null })
   })
   it('flags other clubs', () => {
     expect(parsePlayerSeason(html.replace('Turn- und Sportgemeinschaft 08 Roth e.V.', 'DC Alfalter e.V.')).isRoth).toBe(false)

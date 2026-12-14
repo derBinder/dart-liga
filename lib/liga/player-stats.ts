@@ -44,7 +44,7 @@ export function scoreOutcome(score: string | null): 'S' | 'U' | 'N' | null {
 
 export interface BestItem { label: string; value: string; partner: string | null }
 
-/** '180er 2×', 'High Finish 106' (highest), 'Low Darts 2× 20' (sum of counts × lowest); only what exists. */
+/** '180er 2×', 'High Finish 106' (highest), 'Low Darts 2× 20' (lowest, with the summed counts of the entries at that value); only what exists. */
 export function bestItems(set: BestSet): BestItem[] {
   const sum = (es: BestEntry[]) => es.reduce((n, e) => n + e.count, 0)
   const items: BestItem[] = []
@@ -56,7 +56,7 @@ export function bestItems(set: BestSet): BestItem[] {
   }
   if (l.length) {
     const e = l.reduce((a, x) => (x.value < a.value ? x : a))
-    items.push({ label: 'Low Darts', value: `${sum(l)}× ${e.value}`, partner: e.partner })
+    items.push({ label: 'Low Darts', value: `${sum(l.filter(x => x.value === e.value))}× ${e.value}`, partner: e.partner })
   }
   return items
 }

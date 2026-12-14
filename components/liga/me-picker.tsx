@@ -19,7 +19,7 @@ export function MePicker({ players, teams }: { players: RothPlayer[]; teams: Rot
   const [team] = useTeamChoice()
   const router = useRouter()
 
-  // A tap only stores the choice; this one place navigates. replace, not push: Back from the season would land here and bounce forward again.
+  // A stored choice navigates here (returning users and taps). replace, not push: Back from the season would land here and bounce forward again.
   useEffect(() => {
     if (me != null) router.replace(`/meine-saison/${me}`)
   }, [me, router])
@@ -49,7 +49,10 @@ export function MePicker({ players, teams }: { players: RothPlayer[]; teams: Rot
                 <li key={p.personId}>
                   <button
                     type="button"
-                    onClick={() => setMe(p.personId)}
+                    onClick={() => {
+                      // blocked storage: the choice does not stick and the effect never fires, so go there directly
+                      if (!setMe(p.personId)) router.replace(`/meine-saison/${p.personId}`)
+                    }}
                     className={cn(
                       'grid min-h-11 w-full grid-cols-[1fr_auto] items-center gap-3 border-b px-4 py-3 text-left text-sm',
                       'hover:bg-muted/50 active:bg-muted focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-ring',

@@ -41,7 +41,7 @@ describe('player-stats', () => {
       { label: 'High Finish', value: '106', partner: null },
       { label: 'Low Darts', value: '2× 20', partner: null },
     ])
-    expect(bestItems(s.best.double)).toEqual([{ label: 'Low Darts', value: '2× 18', partner: 'Binder, Felix' }])
+    expect(bestItems(s.best.double)).toEqual([{ label: 'Low Darts', value: '1× 18', partner: 'Binder, Felix' }])
   })
   it('reads S/U/N from a Roth-view score', () => {
     expect(['8:4', '3:9', '6:6', null, '–'].map(scoreOutcome)).toEqual(['S', 'N', 'U', null, null])

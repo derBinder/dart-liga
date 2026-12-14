@@ -42,7 +42,7 @@ const Players = ({ names, won, end }: { names: Person[]; won: boolean; end?: boo
           <Link
             href={`/spieler/${p.personId}`}
             className={cn(
-              'inline-flex underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-ring',
+              'inline-flex underline decoration-muted-foreground/40 underline-offset-4 hover:decoration-current focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-ring',
               // grow the hit area into the row padding (py-2.5) on the outer edges only, so doubles partners never overlap; inline-flex keeps the first-line baseline when a name wraps
               i === 0 && '-mt-2.5 pt-2.5',
               i === names.length - 1 && '-mb-2.5 pb-2.5',

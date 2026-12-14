@@ -182,7 +182,7 @@ function GameRow({ game: g }: { game: PlayerGame }) {
     <li className="grid grid-cols-[3.25rem_1fr_auto_1.125rem] items-center gap-2 px-4 py-1.5 text-sm">
       <span className="text-xs text-muted-foreground">{g.kind === 'single' ? 'Einzel' : 'Doppel'}</span>
       <span className="min-w-0">
-        <span className="block truncate">{g.kind === 'single' ? g.opponents.join(' / ') : g.opponents.map(surname).join(' / ')}</span>
+        <span className="block truncate">{(g.kind === 'single' ? g.opponents : g.opponents.map(surname)).join(' / ') || '–'}</span>
         {g.partner && <span className="block truncate text-xs text-muted-foreground">mit {g.partner}</span>}
       </span>
       <span className="font-semibold tabular-nums">{g.legs}</span>

@@ -1,6 +1,7 @@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import type { BestRow, PlayerRow } from '@/lib/liga/parse-group'
 import { cn } from '@/lib/utils'
+import { ChevronRight } from 'lucide-react'
 import Link from 'next/link'
 import { MeRow } from './me-row'
 import { Abbr, ROW_HEAD } from './table-parts'
@@ -63,9 +64,10 @@ export function PlayersView({ players, best180, bestHf }: { players: PlayerRow[]
                     ) : (
                       <Link
                         href={`/spieler/${p.personId}`}
-                        className="flex min-h-11 items-center px-2 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring"
+                        className="flex min-h-11 items-center justify-between gap-1 px-2 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring"
                       >
                         {p.player}
+                        <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
                       </Link>
                     )}
                   </th>
