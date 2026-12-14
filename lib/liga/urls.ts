@@ -15,8 +15,12 @@ export const nuliga = {
     url('groupPortrait', { site: 'GroupPortraitPage', displayTyp: 'gesamt', type, championship, group: groupId }),
   report: (r: { meetingId: number; championship: string; groupId: number }) =>
     url('clubMeetingReport', { meeting: r.meetingId, championship: r.championship, club: CLUB, group: r.groupId }),
+  playerPortrait: (season: string, personId: number) => url('playerPortrait', { federation: 'BDV', season, person: personId }),
   courtInfo: (locationId: number) => url('courtInfo', { federation: 'BDV', location: locationId }),
 }
+
+/** 'MFr 2026/27' -> '2026/27' */
+export const seasonOf = (championship: string) => championship.split(' ').at(-1)!
 
 const DH = 'https://darthelfer.nl-soft.de/api/public'
 export const DARTHELFER_LIST = `${DH}/tournaments`

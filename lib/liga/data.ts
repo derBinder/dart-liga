@@ -6,10 +6,11 @@ import { fetchJson, fetchText, orNull } from './fetch'
 import { attachLinks, operatorsToQuery, parseDarthelferList, parseDarthelferOperator, parseK3Events, type DhTournament, type K3Event } from './links'
 import { parseClubMeetings } from './parse-club-meetings'
 import { parseClubTeams } from './parse-club-teams'
-import { parseBestPerformances, parsePlayerRanking, parseStandings, type BestRow, type PlayerRow, type StandingRow } from './parse-group'
+import { parseBestPerformances, parsePlayerRanking, parseStandings, rothPlayers, type BestRow, type PlayerRow, type StandingRow } from './parse-group'
+import { parsePlayerSeason, type PlayerSeason } from './parse-player'
 import { parseReport, parseVenueAddress, type MatchReport, type VenueAddress } from './parse-report'
 import type { Match, Season, SeasonSnapshot } from './types'
-import { DARTHELFER_LIST, darthelferOperator, K3_ROTH, nuliga } from './urls'
+import { DARTHELFER_LIST, darthelferOperator, K3_ROTH, nuliga, seasonOf } from './urls'
 
 export async function getSeason(): Promise<{ fetchedAt: string; season: Season }> {
   'use cache'
@@ -104,4 +105,45 @@ export async function getVenueAddress(locationId: number): Promise<VenueAddress 
   cacheLife({ revalidate: 604800 })
   cacheTag('nuliga')
   return parseVenueAddress(await fetchText(nuliga.courtInfo(locationId)))
+}
+
+export async function getPlayerSeason(personId: number): Promise<{ fetchedAt: string; season: PlayerSeason }> {
+  'use cache'
+  cacheLife({ revalidate: 3600 })
+  cacheTag('nuliga')
+  const { season } = await getSeason()
+  const html = await fetchText(nuliga.playerPortrait(seasonOf(season.championship), personId))
+  return { fetchedAt: new Date().toISOString(), season: parsePlayerSeason(html) }
+}
+
+export interface RothPlayer {
+  personId: number
+  player: string
+  slug: string
+  team: string
+  groupId: number
+  league: string
+  rank: number | null
+  points: number
+  singles: string
+  doubles: string
+}
+
+/** One entry per player and league; the calling page picks which one to show. */
+export async function getRothPlayers(): Promise<RothPlayer[]> {
+  'use cache'
+  cacheLife({ revalidate: 3600 })
+  cacheTag('nuliga')
+  const { season } = await getSeason()
+  const perTeam = await Promise.all(
+    season.teams.map(async t => {
+      const { rows } = await getPlayerRanking(t.groupId, season.championship)
+      return rothPlayers(rows).flatMap(r =>
+        r.personId == null
+          ? []
+          : [{ personId: r.personId, player: r.player, slug: t.slug, team: t.name, groupId: t.groupId, league: t.league, rank: r.rank, points: r.points, singles: r.singles, doubles: r.doubles }],
+      )
+    }),
+  )
+  return perTeam.flat()
 }
