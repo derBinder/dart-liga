@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils'
 import { HEADING, NEW_TAB, SECTION } from './match-detail'
 
 // pos | home | legs | away
-const GAME = 'grid grid-cols-[2.25rem_1fr_auto_1fr] items-baseline gap-x-2.5 border-b px-4 py-2 text-sm tabular-nums'
+const GAME = 'grid grid-cols-[2.25rem_1fr_auto_1fr] items-baseline gap-x-2.5 border-b px-4 py-2.5 text-sm tabular-nums'
 
 // '1-1' and 'D1-D1' read as '1' / 'D1'; cross pairings like '1-2' stay.
 const posLabel = (pos: string) => {
@@ -36,12 +36,17 @@ const sumLegs = (games: ReportGame[]) => {
 
 const Players = ({ names, won, end }: { names: Person[]; won: boolean; end?: boolean }) => (
   <span className={cn('min-w-0 break-words', won && 'font-semibold', end && 'text-right')}>
-    {names.map(p => (
-      <span key={p.name} className="block">
+    {names.map((p, i) => (
+      <span key={p.name} className="block leading-6">
         {p.roth && p.personId ? (
           <Link
             href={`/spieler/${p.personId}`}
-            className="underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-ring"
+            className={cn(
+              'inline-flex underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-ring',
+              // grow the hit area into the row padding (py-2.5) on the outer edges only, so doubles partners never overlap; inline-flex keeps the first-line baseline when a name wraps
+              i === 0 && '-mt-2.5 pt-2.5',
+              i === names.length - 1 && '-mb-2.5 pb-2.5',
+            )}
           >
             {p.name}
           </Link>

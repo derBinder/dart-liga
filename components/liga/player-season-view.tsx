@@ -18,9 +18,13 @@ export async function PlayerSeasonPage({ params, mine }: { params: Promise<{ per
   const { personId } = await params
   if (!/^[1-9]\d{0,9}$/.test(personId)) notFound() // nuLiga answers unknown ids with HTTP 500; '0' is the build placeholder
   const id = Number(personId)
-  const { fetchedAt, season } = await getPlayerSeason(id)
+  // all three start together; only the main source throws
+  const [{ fetchedAt, season }, ranking, snapshot] = await Promise.all([
+    getPlayerSeason(id),
+    orNull('roth players', getRothPlayers()),
+    orNull('snapshot', getSnapshot()),
+  ])
   if (!season.isRoth) notFound()
-  const [ranking, snapshot] = await Promise.all([orNull('roth players', getRothPlayers()), orNull('snapshot', getSnapshot())])
   return (
     <PlayerSeasonView
       id={id}
