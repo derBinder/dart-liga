@@ -1,0 +1,37 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import { parseClubMeetings } from '@/lib/liga/parse-club-meetings'
+import { parseClubTeams } from '@/lib/liga/parse-club-teams'
+import { parsePlayerSeason } from '@/lib/liga/parse-player'
+import { leagueBlocks, matchDays } from '@/lib/liga/player-stats'
+
+const read = (f: string) => readFileSync(join(__dirname, 'fixtures', f), 'utf8')
+const s = parsePlayerSeason(read('playerPortrait-2493102.html'))
+const matches = parseClubMeetings(read('clubMeetings-season.html'), parseClubTeams(read('clubTeams.html')).teams)
+
+describe('player-stats', () => {
+  it('tallies the season', () => {
+    expect(leagueBlocks(s.games)).toEqual([{ groupId: 211752, league: '5. Bezirksliga G', games: 26, singles: { won: 9, lost: 4, legs: '32:17' }, doubles: { won: 10, lost: 3, legs: '34:18' } }])
+  })
+  it('lists match days newest first with their match', () => {
+    const days = matchDays(s.games, matches)
+    expect(days).toHaveLength(7); expect(days[0].date).toBe('2026-12-12'); expect(days.at(-1)!.date).toBe('2026-09-20')
+    const d = days.find(x => x.date === '2026-12-05')!
+    expect(d.match!.key).toBe('211752|Dartfreunde Wassermungenau|TSG 08 Roth V')
+    expect(d.games).toHaveLength(4)
+  })
+  it('splits blocks per league', () => {
+    const games = s.games.map((g, i) => (i < 2 ? { ...g, groupId: 211700, league: '1. Bezirksliga' } : g))
+    const blocks = leagueBlocks(games)
+    expect(blocks.map(b => [b.groupId, b.games])).toEqual([[211752, 24], [211700, 2]])
+    expect(blocks[1].singles.won + blocks[1].doubles.won + blocks[1].singles.lost + blocks[1].doubles.lost).toBe(2)
+  })
+  it('keeps a doubles-only day', () => {
+    const games = s.games.filter(g => !(g.kind === 'single' && g.date === '2026-12-12'))
+    const d = matchDays(games, matches).find(x => x.date === '2026-12-12')!
+    expect(d.games).toHaveLength(2); expect(d.teamResult).toBe('8:4')
+    expect(d.opponentTeam).toBe(d.match ? (d.match.rothIsHome ? d.match.away : d.match.home) : null)
+    expect(matchDays(games, []).find(x => x.date === '2026-12-12')!.opponentTeam).toBeNull()
+  })
+})
