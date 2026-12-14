@@ -23,15 +23,16 @@ describe('player-stats', () => {
   })
   it('splits blocks per league', () => {
     const games = s.games.map((g, i) => (i < 2 ? { ...g, groupId: 211700, league: '1. Bezirksliga' } : g))
-    const blocks = leagueBlocks(games)
-    expect(blocks.map(b => [b.groupId, b.games])).toEqual([[211752, 24], [211700, 2]])
-    expect(blocks[1].singles.won + blocks[1].doubles.won + blocks[1].singles.lost + blocks[1].doubles.lost).toBe(2)
+    expect(leagueBlocks(games)).toEqual([
+      { groupId: 211752, league: '5. Bezirksliga G', games: 24, singles: { won: 7, lost: 4, legs: '26:17' }, doubles: { won: 10, lost: 3, legs: '34:18' } },
+      { groupId: 211700, league: '1. Bezirksliga', games: 2, singles: { won: 2, lost: 0, legs: '6:0' }, doubles: { won: 0, lost: 0, legs: '0:0' } },
+    ])
   })
   it('keeps a doubles-only day', () => {
     const games = s.games.filter(g => !(g.kind === 'single' && g.date === '2026-12-12'))
     const d = matchDays(games, matches).find(x => x.date === '2026-12-12')!
     expect(d.games).toHaveLength(2); expect(d.teamResult).toBe('8:4')
-    expect(d.opponentTeam).toBe(d.match ? (d.match.rothIsHome ? d.match.away : d.match.home) : null)
+    expect(d.match).not.toBeNull(); expect(d.opponentTeam).toBe('ASV Fürth e.V. IV')
     expect(matchDays(games, []).find(x => x.date === '2026-12-12')!.opponentTeam).toBeNull()
   })
 })
