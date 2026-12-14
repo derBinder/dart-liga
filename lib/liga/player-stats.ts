@@ -1,4 +1,4 @@
-import type { PlayerGame } from './parse-player'
+import type { BestEntry, BestSet, PlayerGame } from './parse-player'
 import type { Match } from './types'
 
 export interface Tally { won: number; lost: number; legs: string } // legs 'für:gegen'
@@ -32,4 +32,31 @@ export function matchDays(games: PlayerGame[], matches: Match[]): MatchDay[] {
       return { meetingId, date: gs[0].date, groupId: gs[0].groupId, league: gs[0].league, opponentTeam, teamResult: gs.find(g => g.teamResult)?.teamResult ?? null, match, games: gs }
     })
     .sort((x, y) => y.date.localeCompare(x.date))
+}
+
+/** S/U/N from a 'für:gegen' score already in Roth view ('3:9'); null when it is no plain score. */
+export function scoreOutcome(score: string | null): 'S' | 'U' | 'N' | null {
+  const m = /^(\d+):(\d+)$/.exec(score ?? '')
+  if (!m) return null
+  const [a, b] = [Number(m[1]), Number(m[2])]
+  return a > b ? 'S' : a === b ? 'U' : 'N'
+}
+
+export interface BestItem { label: string; value: string; partner: string | null }
+
+/** '180er 2×', 'High Finish 106' (highest), 'Low Darts 2× 20' (sum of counts × lowest); only what exists. */
+export function bestItems(set: BestSet): BestItem[] {
+  const sum = (es: BestEntry[]) => es.reduce((n, e) => n + e.count, 0)
+  const items: BestItem[] = []
+  const { oneEighties: o, highFinishes: h, lowDarts: l } = set
+  if (o.length) items.push({ label: '180er', value: `${sum(o)}×`, partner: o[0].partner })
+  if (h.length) {
+    const e = h.reduce((a, x) => (x.value > a.value ? x : a))
+    items.push({ label: 'High Finish', value: String(e.value), partner: e.partner })
+  }
+  if (l.length) {
+    const e = l.reduce((a, x) => (x.value < a.value ? x : a))
+    items.push({ label: 'Low Darts', value: `${sum(l)}× ${e.value}`, partner: e.partner })
+  }
+  return items
 }

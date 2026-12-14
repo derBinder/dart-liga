@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { parseClubMeetings } from '@/lib/liga/parse-club-meetings'
 import { parseClubTeams } from '@/lib/liga/parse-club-teams'
 import { parsePlayerSeason } from '@/lib/liga/parse-player'
-import { leagueBlocks, matchDays } from '@/lib/liga/player-stats'
+import { bestItems, leagueBlocks, matchDays, scoreOutcome } from '@/lib/liga/player-stats'
 
 const read = (f: string) => readFileSync(join(__dirname, 'fixtures', f), 'utf8')
 const s = parsePlayerSeason(read('playerPortrait-2493102.html'))
@@ -34,5 +34,16 @@ describe('player-stats', () => {
     expect(d.games).toHaveLength(2); expect(d.teamResult).toBe('8:4')
     expect(d.match).not.toBeNull(); expect(d.opponentTeam).toBe('ASV Fürth e.V. IV')
     expect(matchDays(games, []).find(x => x.date === '2026-12-12')!.opponentTeam).toBeNull()
+  })
+  it('sums best performances', () => {
+    expect(bestItems(s.best.single)).toEqual([
+      { label: '180er', value: '2×', partner: null },
+      { label: 'High Finish', value: '106', partner: null },
+      { label: 'Low Darts', value: '2× 20', partner: null },
+    ])
+    expect(bestItems(s.best.double)).toEqual([{ label: 'Low Darts', value: '2× 18', partner: 'Binder, Felix' }])
+  })
+  it('reads S/U/N from a Roth-view score', () => {
+    expect(['8:4', '3:9', '6:6', null, '–'].map(scoreOutcome)).toEqual(['S', 'N', 'U', null, null])
   })
 })
