@@ -1,4 +1,5 @@
 import { ExternalLink } from 'lucide-react'
+import Link from 'next/link'
 import { Skeleton } from '@/components/ui/skeleton'
 import type { BestRow } from '@/lib/liga/parse-group'
 import type { MatchReport, Person, ReportGame } from '@/lib/liga/parse-report'
@@ -37,7 +38,16 @@ const Players = ({ names, won, end }: { names: Person[]; won: boolean; end?: boo
   <span className={cn('min-w-0 break-words', won && 'font-semibold', end && 'text-right')}>
     {names.map(p => (
       <span key={p.name} className="block">
-        {p.name}
+        {p.roth && p.personId ? (
+          <Link
+            href={`/spieler/${p.personId}`}
+            className="underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-ring"
+          >
+            {p.name}
+          </Link>
+        ) : (
+          p.name
+        )}
       </span>
     ))}
   </span>

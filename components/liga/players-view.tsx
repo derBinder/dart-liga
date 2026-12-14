@@ -1,6 +1,8 @@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import type { BestRow, PlayerRow } from '@/lib/liga/parse-group'
 import { cn } from '@/lib/utils'
+import Link from 'next/link'
+import { MeRow } from './me-row'
 import { Abbr, ROW_HEAD } from './table-parts'
 import { HEADING } from './match-detail'
 
@@ -53,15 +55,24 @@ export function PlayersView({ players, best180, bestHf }: { players: PlayerRow[]
             </TableHeader>
             <TableBody>
               {players.map(p => (
-                <TableRow key={p.personId ?? p.player} className="hover:bg-transparent">
+                <MeRow key={p.personId ?? p.player} personId={p.personId} className="hover:bg-transparent">
                   <TableCell className="py-2.5 pl-4 text-muted-foreground">{p.rank ?? '–'}</TableCell>
-                  <th scope="row" className={ROW_HEAD}>
-                    {p.player}
+                  <th scope="row" className={cn(ROW_HEAD, 'p-0')}>
+                    {p.personId == null ? (
+                      <span className="flex min-h-11 items-center px-2">{p.player}</span>
+                    ) : (
+                      <Link
+                        href={`/spieler/${p.personId}`}
+                        className="flex min-h-11 items-center px-2 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring"
+                      >
+                        {p.player}
+                      </Link>
+                    )}
                   </th>
                   <TableCell className="py-2.5 text-right">{p.singles}</TableCell>
                   <TableCell className="py-2.5 text-right">{p.doubles}</TableCell>
                   <TableCell className="py-2.5 pr-4 text-right font-semibold">{p.points}</TableCell>
-                </TableRow>
+                </MeRow>
               ))}
             </TableBody>
           </Table>
