@@ -1,0 +1,74 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [develop, main]
+    # Reine Doku-Änderungen brauchen keinen Lauf (CLAUDE.md, Abschnitt CI).
+    paths-ignore:
+      - "docs/**"
+      - "**/*.md"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Rückführung main nach develop: Der Stand war gerade in main grün. Ein Lauf ist nur nötig, wenn develop
+  # Commits hat, die nicht in main sind, denn dann entsteht eine Kombination, die noch nie getestet wurde.
+  scope:
+    runs-on: ubuntu-latest
+    outputs:
+      run: ${{ steps.decide.outputs.run }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+      - id: decide
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          HEAD_REF: ${{ github.head_ref }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          run=true
+          if [[ "$BASE_REF" == develop && "$HEAD_REF" == main ]]; then
+            [ "$(git rev-list --count "$HEAD_SHA..$BASE_SHA")" = 0 ] && run=false
+          fi
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+          echo "CI run needed: $run"
+
+  check:
+    needs: scope
+    if: ${{ needs.scope.outputs.run == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run format:check
+
+  # Baut die App wie Vercel. Das Vorrendern lädt Live-Daten von nuLiga, Darthelfer und 3K, der Job hängt also an
+  # deren Erreichbarkeit. Fängt Fehler, die erst beim Vorrendern mit Cache Components auftreten. Läuft parallel zu check.
+  build:
+    needs: scope
+    if: ${{ needs.scope.outputs.run == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build

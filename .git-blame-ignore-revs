@@ -1,0 +1,3 @@
+# Einmalige Formatierung mit Prettier, für git blame ausgeblendet.
+# Lokal einschalten: git config blame.ignoreRevsFile .git-blame-ignore-revs
+fe9a665c690dff32c34973817c673256d8617317

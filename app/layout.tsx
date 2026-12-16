@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import { Suspense } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
+import { Suspense } from "react";
 import "./globals.css";
 import { BottomNav, NavBar } from "@/components/liga/bottom-nav";
 import { InstallHint } from "@/components/liga/install-hint";
@@ -32,11 +32,8 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="de"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
-      <body className="min-h-full flex flex-col pb-[calc(3.5rem+env(safe-area-inset-bottom))]">
+    <html lang="de" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
+      <body className="flex min-h-full flex-col pb-[calc(3.5rem+env(safe-area-inset-bottom))]">
         {children}
         <InstallHint />
         {/* usePathname suspends on unlisted /spiel and /tabellen params; without a boundary their App Shell is empty */}

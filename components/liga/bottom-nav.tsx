@@ -1,18 +1,19 @@
-'use client'
-import Link from 'next/link'
-import { usePathname } from 'next/navigation'
-import { CalendarDays, ListOrdered } from 'lucide-react'
-import { cn } from '@/lib/utils'
+"use client";
+
+import { CalendarDays, ListOrdered } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { cn } from "@/lib/utils";
 
 const items = [
-  { href: '/', label: 'Spiele', Icon: CalendarDays, active: (p: string) => p === '/' || p.startsWith('/spiel/') },
-  { href: '/tabellen', label: 'Tabellen', Icon: ListOrdered, active: (p: string) => p.startsWith('/tabellen') },
-]
+  { href: "/", label: "Spiele", Icon: CalendarDays, active: (p: string) => p === "/" || p.startsWith("/spiel/") },
+  { href: "/tabellen", label: "Tabellen", Icon: ListOrdered, active: (p: string) => p.startsWith("/tabellen") },
+];
 
-export const BottomNav = () => <NavBar pathname={usePathname()} />
+export const BottomNav = () => <NavBar pathname={usePathname()} />;
 
 /** Without a pathname no tab is active: the Suspense fallback for routes whose params are unknown at prerender. */
-export function NavBar({ pathname = '' }: { pathname?: string }) {
+export function NavBar({ pathname = "" }: { pathname?: string }) {
   return (
     <nav
       aria-label="Hauptnavigation"
@@ -20,25 +21,25 @@ export function NavBar({ pathname = '' }: { pathname?: string }) {
     >
       <ul className="mx-auto flex max-w-2xl">
         {items.map(({ href, label, Icon, active }) => {
-          const on = active(pathname)
+          const on = active(pathname);
           return (
             <li key={href} className="flex-1">
               <Link
                 href={href}
-                aria-current={on ? 'page' : undefined}
+                aria-current={on ? "page" : undefined}
                 className={cn(
-                  'flex h-14 flex-col items-center justify-center gap-0.5 text-xs font-medium',
-                  'focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-ring',
-                  on ? 'text-primary' : 'text-muted-foreground',
+                  "flex h-14 flex-col items-center justify-center gap-0.5 text-xs font-medium",
+                  "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid",
+                  on ? "text-primary" : "text-muted-foreground",
                 )}
               >
                 <Icon className="size-5" aria-hidden />
                 {label}
               </Link>
             </li>
-          )
+          );
         })}
       </ul>
     </nav>
-  )
+  );
 }

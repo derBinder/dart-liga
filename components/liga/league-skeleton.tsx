@@ -1,4 +1,4 @@
-import { Skeleton } from '@/components/ui/skeleton'
+import { Skeleton } from "@/components/ui/skeleton";
 
 // Header, tabs and table rows of /tabellen/[slug] and its players page (rank, name, three numbers).
 export function LeagueSkeleton({ label }: { label: string }) {
@@ -21,5 +21,5 @@ export function LeagueSkeleton({ label }: { label: string }) {
         </div>
       ))}
     </div>
-  )
+  );
 }
