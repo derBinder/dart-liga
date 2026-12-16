@@ -120,6 +120,11 @@ describe("parse-player", () => {
     expect(r.games).toEqual([]);
     warn.mockRestore();
   });
+  it("throws when the sets change format, instead of reading them as walkovers", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    expect(() => parsePlayerSeason(html.replace(/<td>(\d):(\d)<\/td>/g, "<td>$1 - $2</td>"))).toThrow(ParseError);
+    warn.mockRestore();
+  });
   it("does not carry a day result into the next day", () => {
     const r = parsePlayerSeason(html.replace(/<a [^>]*meeting=6113256[^>]*>9:3<\/a>/, ""));
     const day = r.games.filter((g) => g.kind === "single" && g.date === "2026-09-26");

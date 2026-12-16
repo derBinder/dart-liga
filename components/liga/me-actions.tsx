@@ -33,11 +33,12 @@ export function MeActions({ id, mine }: { id: number; mine: boolean }) {
 
   if (foreign || (!mine && me === id)) return null;
   if (mine) return <ChooseOther>Nicht du? Ändern</ChooseOther>;
+  if (mounted && !storable) return null; // blocked storage: the choice could not stick
   return (
     <Button
       variant="outline"
-      // hidden until mount, so the own player never sees it flash before the stored choice is read, and for good when storage is blocked
-      className={`h-11 px-4 ${FOCUS} ${storable ? "" : "invisible"}`}
+      // hidden until mount, so the own player never sees it flash before the stored choice is read
+      className={`h-11 px-4 ${FOCUS} ${mounted ? "" : "invisible"}`}
       onClick={() => {
         if (setMe(id)) router.replace(`/meine-saison/${id}`);
       }}

@@ -190,5 +190,7 @@ export async function getRothRanking(): Promise<{ players: RothPlayer[]; unlinke
       );
     }),
   );
+  // the id check on player pages is off while this holds, so make it visible in the logs
+  if (unlinked) console.warn("Rangliste: Roth-Spieler ohne Personen-Link, Spielerseiten prüfen jede ID bei nuLiga");
   return { players: perTeam.flat(), unlinked };
 }

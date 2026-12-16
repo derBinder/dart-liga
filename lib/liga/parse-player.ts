@@ -32,6 +32,8 @@ export interface PlayerSeason {
 }
 
 const CLUB = "Turn- und Sportgemeinschaft 08 Roth e.V.";
+// Only these mean "no game played"; any other text in the sets is treated as a changed page.
+const WALKOVER = /^(w\.?\s?o\.?|kampflos)$/i;
 const BEST_TITLES: Record<BestKind, string> = {
   oneEighties: "Bestleistungen 180er",
   highFinishes: "Bestleistungen High Finishes",
@@ -94,8 +96,8 @@ function parseGames(table: HTMLElement | undefined, kind: PlayerGame["kind"]): P
     const legs = sets.find((t) => /^\d+:\d+$/.test(t));
     const [a, b] = legs?.split(":").map(Number) ?? [];
     if (!legs || a === b || !date) {
-      // a text such as 'w.o.' or a tie in the sets is a walkover; empty sets are what a changed page looks like
-      if (date && (legs ? a === b : sets.some(Boolean))) walkovers++;
+      // a walkover text or a tie in the sets is an expected skip; empty or unknown sets mean a changed page
+      if (date && (legs ? a === b : sets.some((t) => WALKOVER.test(t)))) walkovers++;
       // walkover or broken row: drop this game only, the rest of the season stays
       console.warn(
         `Spielerseite: ${kind === "single" ? "Einzel" : "Doppel"} vom ${date || text[0] || "unbekannten Datum"} übersprungen (Sätze unlesbar)`,

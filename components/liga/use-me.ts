@@ -23,15 +23,21 @@ function getSnapshot(): number | null {
   }
 }
 
-/** Whether this browser lets us keep the choice (private modes may block localStorage). */
+let storable: boolean | undefined;
+
+/** Whether this browser lets us keep the choice (private modes may block localStorage). Probed once: each write would
+ * fire a storage event in every other tab. */
 export function canStore(): boolean {
-  try {
-    localStorage.setItem(`${KEY}.probe`, "1");
-    localStorage.removeItem(`${KEY}.probe`);
-    return true;
-  } catch {
-    return false;
+  if (storable === undefined) {
+    try {
+      localStorage.setItem(`${KEY}.probe`, "1");
+      localStorage.removeItem(`${KEY}.probe`);
+      storable = true;
+    } catch {
+      storable = false;
+    }
   }
+  return storable;
 }
 
 /** The nuLiga person id of the player using this phone, or null. The setter returns false when storage is blocked and the choice did not stick. */
