@@ -52,7 +52,8 @@ const tableOf = (els: HTMLElement[]) =>
 function parseGames(table: HTMLElement | undefined, kind: PlayerGame["kind"]): PlayerGame[] {
   if (!table) return [];
   const games: PlayerGame[] = [];
-  let rows = 0;
+  let rows = 0,
+    walkovers = 0;
   let league = "",
     round: string | null = null;
   let date = "",
@@ -89,9 +90,12 @@ function parseGames(table: HTMLElement | undefined, kind: PlayerGame["kind"]): P
     }
     if (kind === "single" && text[tds.length - 2]) opponentTeam = text[tds.length - 2];
     const first = kind === "single" ? 2 : 3;
-    const legs = text.slice(first, first + 6).find((t) => /^\d+:\d+$/.test(t));
+    const sets = text.slice(first, first + 6);
+    const legs = sets.find((t) => /^\d+:\d+$/.test(t));
     const [a, b] = legs?.split(":").map(Number) ?? [];
     if (!legs || a === b || !date) {
+      // a text such as 'w.o.' or a tie in the sets is a walkover; empty sets are what a changed page looks like
+      if (date && (legs ? a === b : sets.some(Boolean))) walkovers++;
       // walkover or broken row: drop this game only, the rest of the season stays
       console.warn(
         `Spielerseite: ${kind === "single" ? "Einzel" : "Doppel"} vom ${date || text[0] || "unbekannten Datum"} übersprungen (Sätze unlesbar)`,
@@ -115,8 +119,8 @@ function parseGames(table: HTMLElement | undefined, kind: PlayerGame["kind"]): P
       won: a > b,
     });
   }
-  // several rows and none readable means the page changed; a lone walkover is just an empty season
-  if (rows > 1 && !games.length)
+  // rows but no game and not all walkovers: the page changed; only walkovers are just an empty season
+  if (rows > walkovers && !games.length)
     throw new ParseError(`Keine lesbaren ${kind === "single" ? "Einzel" : "Doppel"} in Spielerseite`);
   return games;
 }

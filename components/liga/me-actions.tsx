@@ -3,7 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { Button } from "@/components/ui/button";
-import { useMe } from "./use-me";
+import { leaveMySeason } from "@/lib/liga/client";
+import { canStore, useMe } from "./use-me";
 
 const FOCUS =
   "focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring";
@@ -16,28 +17,28 @@ export function MeActions({ id, mine }: { id: number; mine: boolean }) {
     () => true,
     () => false,
   );
+  // false on the server and when storage is blocked: then 'Das bin ich' could not stick
+  const storable = useSyncExternalStore(noop, canStore, () => false);
   const [me, setMe] = useMe();
   const router = useRouter();
-  // /meine-saison/<id> is only mine when it is the stored choice; a shared link (or no choice) shows their season.
-  // Decided once, right after mount (before it the choice reads as null): ChooseOther clears the choice on purpose
-  // and must reach the picker, not be sent to /spieler.
+  // /meine-saison/<id> is only mine when it is the stored choice. Before mount the choice reads as null, so wait for it.
   const foreign = mine && mounted && me !== id;
-  const checked = useRef(false);
+  const first = useRef(true);
   useEffect(() => {
-    if (!mounted || checked.current) return;
-    checked.current = true;
-    if (foreign) router.replace(`/spieler/${id}`);
-  }, [mounted, foreign, id, router]);
+    if (!mine || !mounted) return;
+    const leave = leaveMySeason(id, me, first.current);
+    first.current = false;
+    if (leave) router.replace(`/spieler/${id}`);
+  }, [mine, mounted, me, id, router]);
 
   if (foreign || (!mine && me === id)) return null;
   if (mine) return <ChooseOther>Nicht du? Ändern</ChooseOther>;
   return (
     <Button
       variant="outline"
-      // hidden until mount, so the own player never sees it flash before the stored choice is read
-      className={`h-11 px-4 ${FOCUS} ${mounted ? "" : "invisible"}`}
+      // hidden until mount, so the own player never sees it flash before the stored choice is read, and for good when storage is blocked
+      className={`h-11 px-4 ${FOCUS} ${storable ? "" : "invisible"}`}
       onClick={() => {
-        // blocked storage: the choice does not stick, and /meine-saison would send us straight back here
         if (setMe(id)) router.replace(`/meine-saison/${id}`);
       }}
     >

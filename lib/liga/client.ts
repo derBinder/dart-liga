@@ -86,3 +86,9 @@ export function groupPlayers(
     .map((team) => ({ team, players: all.filter((p) => p.slug === team.slug) }))
     .filter((g) => g.players.length > 0);
 }
+
+/** Whether /meine-saison/<id> moves to /spieler/<id>. First look after mount: unless it is the stored choice.
+ * Later: only when another player gets stored (other tab); a cleared choice means ChooseOther is on its way to the picker. */
+export function leaveMySeason(id: number, me: number | null, first: boolean): boolean {
+  return first ? me !== id : me != null && me !== id;
+}

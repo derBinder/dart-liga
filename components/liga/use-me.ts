@@ -23,6 +23,17 @@ function getSnapshot(): number | null {
   }
 }
 
+/** Whether this browser lets us keep the choice (private modes may block localStorage). */
+export function canStore(): boolean {
+  try {
+    localStorage.setItem(`${KEY}.probe`, "1");
+    localStorage.removeItem(`${KEY}.probe`);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /** The nuLiga person id of the player using this phone, or null. The setter returns false when storage is blocked and the choice did not stick. */
 export function useMe(): [number | null, (id: number | null) => boolean] {
   const value = useSyncExternalStore(subscribe, getSnapshot, () => null);

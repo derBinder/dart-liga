@@ -7,6 +7,7 @@ import {
   dayLabel,
   filterByTeam,
   groupPlayers,
+  leaveMySeason,
   myTeamFirst,
   splitMatches,
   standLabel,
@@ -122,5 +123,15 @@ describe("client logic", () => {
       ["roth-1", ["Lang, Patrick"]], // tie: earlier team wins; teams without players drop out
     ]);
     expect(groupPlayers([], teams, "alle")).toEqual([]);
+  });
+  it("decides when a /meine-saison page moves to the player page", () => {
+    // first look after mount: only the stored choice stays
+    expect(leaveMySeason(7, 7, true)).toBe(false);
+    expect(leaveMySeason(7, 8, true)).toBe(true);
+    expect(leaveMySeason(7, null, true)).toBe(true);
+    // later: another player stored (other tab) moves it, a cleared choice (ChooseOther) does not
+    expect(leaveMySeason(7, 8, false)).toBe(true);
+    expect(leaveMySeason(7, null, false)).toBe(false);
+    expect(leaveMySeason(7, 7, false)).toBe(false);
   });
 });

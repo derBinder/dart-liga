@@ -114,6 +114,12 @@ describe("parse-player", () => {
     expect(r).toMatchObject({ name: "Neu, Nina", isRoth: true, games: [] });
     warn.mockRestore();
   });
+  it("keeps a season whose games are all walkovers", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const r = parsePlayerSeason(html.replace(/<td>\d:\d<\/td>/g, "<td>w.o.</td>"));
+    expect(r.games).toEqual([]);
+    warn.mockRestore();
+  });
   it("does not carry a day result into the next day", () => {
     const r = parsePlayerSeason(html.replace(/<a [^>]*meeting=6113256[^>]*>9:3<\/a>/, ""));
     const day = r.games.filter((g) => g.kind === "single" && g.date === "2026-09-26");

@@ -155,14 +155,22 @@ export interface RothPlayer {
 
 /** One entry per player and league; the calling page picks which one to show. */
 export async function getRothPlayers(): Promise<RothPlayer[]> {
+  return (await getRothRanking()).players;
+}
+
+/** The Roth players of all rankings; unlinked: some Roth row has no person id, so the list may miss a player. */
+export async function getRothRanking(): Promise<{ players: RothPlayer[]; unlinked: boolean }> {
   "use cache";
   cacheLife({ revalidate: 3600 });
   cacheTag("nuliga");
   const { season } = await getSeason();
+  let unlinked = false;
   const perTeam = await Promise.all(
     season.teams.map(async (t) => {
       const { rows } = await getPlayerRanking(t.groupId, season.championship);
-      return rothPlayers(rows).flatMap((r) =>
+      const roth = rothPlayers(rows);
+      if (roth.some((r) => r.personId == null)) unlinked = true;
+      return roth.flatMap((r) =>
         r.personId == null
           ? []
           : [
@@ -182,5 +190,5 @@ export async function getRothPlayers(): Promise<RothPlayer[]> {
       );
     }),
   );
-  return perTeam.flat();
+  return { players: perTeam.flat(), unlinked };
 }

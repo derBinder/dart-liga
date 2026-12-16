@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Skeleton } from "@/components/ui/skeleton";
 import { dateLabel } from "@/lib/liga/client";
-import { getPlayerSeason, getRothPlayers, getSnapshot, type RothPlayer } from "@/lib/liga/data";
+import { getPlayerSeason, getRothRanking, getSnapshot, type RothPlayer } from "@/lib/liga/data";
 import { orNull } from "@/lib/liga/fetch";
 import type { PlayerGame, PlayerSeason } from "@/lib/liga/parse-player";
 import {
@@ -27,9 +27,11 @@ export async function PlayerSeasonPage({ params, mine }: { params: Promise<{ per
   if (!/^[1-9]\d{0,9}$/.test(personId)) notFound(); // nuLiga answers unknown ids with HTTP 500; '0' is the build placeholder
   const id = Number(personId);
   const snapshotP = orNull("snapshot", getSnapshot());
-  const ranking = await orNull("roth players", getRothPlayers());
-  // only Roth players from the rankings reach nuLiga; arbitrary ids would each cost a request and end in its HTTP 500
-  if (ranking && !ranking.some((r) => r.personId === id)) notFound();
+  const roth = await orNull("roth players", getRothRanking());
+  const ranking = roth?.players;
+  // only Roth players from the rankings reach nuLiga; arbitrary ids would each cost a request and end in its HTTP 500.
+  // A Roth row without person link may hide this player, then ask nuLiga anyway.
+  if (roth && !roth.unlinked && !roth.players.some((r) => r.personId === id)) notFound();
   // the player page is the only source that throws
   const [{ fetchedAt, season }, snapshot] = await Promise.all([getPlayerSeason(id), snapshotP]);
   if (!season.isRoth) notFound();
