@@ -3,6 +3,7 @@ import { cellText } from "./html";
 import { parseBestTable, type BestRow } from "./parse-group";
 import { normalizeName } from "./text";
 import { ParseError } from "./types";
+import { CLUB } from "./urls";
 
 export interface Person {
   name: string;
@@ -38,7 +39,7 @@ const persons = (td: HTMLElement): Person[] =>
   td.querySelectorAll("a").flatMap((a) => {
     const name = cellText(a);
     const q = new URL(a.getAttribute("href") ?? "", "https://x").searchParams;
-    return name ? [{ name, personId: Number(q.get("person")) || null, roth: q.get("club") === "2362" }] : [];
+    return name ? [{ name, personId: Number(q.get("person")) || null, roth: q.get("club") === String(CLUB) }] : [];
   });
 
 const EMPTY = "Keine Bestleistungen erzielt.";

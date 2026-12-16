@@ -27,11 +27,12 @@ function tally(games: PlayerGame[]): Tally {
 }
 
 export function leagueBlocks(games: PlayerGame[]): LeagueBlock[] {
-  const by = new Map<number | null, PlayerGame[]>();
-  for (const g of games) by.set(g.groupId, [...(by.get(g.groupId) ?? []), g]);
+  // by league name: a day whose result link is still missing has no groupId but belongs to the same league
+  const by = new Map<string, PlayerGame[]>();
+  for (const g of games) by.set(g.league, [...(by.get(g.league) ?? []), g]);
   return [...by.values()]
     .map((gs) => ({
-      groupId: gs[0].groupId,
+      groupId: gs.find((g) => g.groupId != null)?.groupId ?? null,
       league: gs[0].league,
       games: gs.length,
       singles: tally(gs.filter((g) => g.kind === "single")),
@@ -54,7 +55,7 @@ export interface MatchDay {
 export function matchDays(games: PlayerGame[], matches: Match[]): MatchDay[] {
   const by = new Map<string, PlayerGame[]>();
   for (const g of games) {
-    const k = g.meetingId ? `m${g.meetingId}` : `d${g.date}`;
+    const k = g.meetingId ? `m${g.meetingId}` : `d${g.date}|${g.league}`;
     by.set(k, [...(by.get(k) ?? []), g]);
   }
   return [...by.values()]
@@ -94,20 +95,19 @@ export interface BestItem {
 /** '180er 2×', 'High Finish 106' (highest), 'Low Darts 2× 20' (lowest, with the summed counts of the entries at that value); only what exists. */
 export function bestItems(set: BestSet): BestItem[] {
   const sum = (es: BestEntry[]) => es.reduce((n, e) => n + e.count, 0);
+  // a summed value names a partner only if all its entries share it
+  const partnerOf = (es: BestEntry[]) => (es.every((e) => e.partner === es[0].partner) ? es[0].partner : null);
   const items: BestItem[] = [];
   const { oneEighties: o, highFinishes: h, lowDarts: l } = set;
-  if (o.length) items.push({ label: "180er", value: `${sum(o)}×`, partner: o[0].partner });
+  if (o.length) items.push({ label: "180er", value: `${sum(o)}×`, partner: partnerOf(o) });
   if (h.length) {
     const e = h.reduce((a, x) => (x.value > a.value ? x : a));
     items.push({ label: "High Finish", value: String(e.value), partner: e.partner });
   }
   if (l.length) {
-    const e = l.reduce((a, x) => (x.value < a.value ? x : a));
-    items.push({
-      label: "Low Darts",
-      value: `${sum(l.filter((x) => x.value === e.value))}× ${e.value}`,
-      partner: e.partner,
-    });
+    const min = Math.min(...l.map((x) => x.value));
+    const at = l.filter((x) => x.value === min);
+    items.push({ label: "Low Darts", value: `${sum(at)}× ${min}`, partner: partnerOf(at) });
   }
   return items;
 }

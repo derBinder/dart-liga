@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import { Button } from "@/components/ui/button";
 import { useMe } from "./use-me";
 
@@ -18,11 +18,16 @@ export function MeActions({ id, mine }: { id: number; mine: boolean }) {
   );
   const [me, setMe] = useMe();
   const router = useRouter();
-  // a shared /meine-saison link of someone else: show it as their season, never as mine
-  const foreign = mine && me != null && me !== id;
+  // /meine-saison/<id> is only mine when it is the stored choice; a shared link (or no choice) shows their season.
+  // Decided once, right after mount (before it the choice reads as null): ChooseOther clears the choice on purpose
+  // and must reach the picker, not be sent to /spieler.
+  const foreign = mine && mounted && me !== id;
+  const checked = useRef(false);
   useEffect(() => {
+    if (!mounted || checked.current) return;
+    checked.current = true;
     if (foreign) router.replace(`/spieler/${id}`);
-  }, [foreign, id, router]);
+  }, [mounted, foreign, id, router]);
 
   if (foreign || (!mine && me === id)) return null;
   if (mine) return <ChooseOther>Nicht du? Ändern</ChooseOther>;
@@ -32,8 +37,8 @@ export function MeActions({ id, mine }: { id: number; mine: boolean }) {
       // hidden until mount, so the own player never sees it flash before the stored choice is read
       className={`h-11 px-4 ${FOCUS} ${mounted ? "" : "invisible"}`}
       onClick={() => {
-        setMe(id);
-        router.replace(`/meine-saison/${id}`);
+        // blocked storage: the choice does not stick, and /meine-saison would send us straight back here
+        if (setMe(id)) router.replace(`/meine-saison/${id}`);
       }}
     >
       Das bin ich

@@ -55,8 +55,8 @@ export function MePicker({ players, teams }: { players: RothPlayer[]; teams: Rot
                   <button
                     type="button"
                     onClick={() => {
-                      // blocked storage: the choice does not stick and the effect never fires, so go there directly
-                      if (!setMe(p.personId)) router.replace(`/meine-saison/${p.personId}`);
+                      // blocked storage: the choice does not stick and the effect never fires, so show the season directly
+                      if (!setMe(p.personId)) router.push(`/spieler/${p.personId}`);
                     }}
                     className={cn(
                       "grid min-h-11 w-full grid-cols-[1fr_auto] items-center gap-3 border-b px-4 py-3 text-left text-sm",

@@ -26,12 +26,12 @@ export async function PlayerSeasonPage({ params, mine }: { params: Promise<{ per
   const { personId } = await params;
   if (!/^[1-9]\d{0,9}$/.test(personId)) notFound(); // nuLiga answers unknown ids with HTTP 500; '0' is the build placeholder
   const id = Number(personId);
-  // all three start together; only the main source throws
-  const [{ fetchedAt, season }, ranking, snapshot] = await Promise.all([
-    getPlayerSeason(id),
-    orNull("roth players", getRothPlayers()),
-    orNull("snapshot", getSnapshot()),
-  ]);
+  const snapshotP = orNull("snapshot", getSnapshot());
+  const ranking = await orNull("roth players", getRothPlayers());
+  // only Roth players from the rankings reach nuLiga; arbitrary ids would each cost a request and end in its HTTP 500
+  if (ranking && !ranking.some((r) => r.personId === id)) notFound();
+  // the player page is the only source that throws
+  const [{ fetchedAt, season }, snapshot] = await Promise.all([getPlayerSeason(id), snapshotP]);
   if (!season.isRoth) notFound();
   return (
     <PlayerSeasonView
@@ -114,7 +114,7 @@ export function PlayerSeasonView({
       ) : (
         <ol aria-label="Spieltage">
           {days.map((d) => (
-            <li key={d.meetingId ?? d.date} className="border-b pb-1.5">
+            <li key={d.meetingId ?? `${d.date}|${d.league}`} className="border-b pb-1.5">
               <DayHead day={d} hint={blocks.length > 1 && d.groupId !== first.groupId} />
               <ul>
                 {d.games.map((g, i) => (

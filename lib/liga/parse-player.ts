@@ -115,7 +115,8 @@ function parseGames(table: HTMLElement | undefined, kind: PlayerGame["kind"]): P
       won: a > b,
     });
   }
-  if (rows && !games.length)
+  // several rows and none readable means the page changed; a lone walkover is just an empty season
+  if (rows > 1 && !games.length)
     throw new ParseError(`Keine lesbaren ${kind === "single" ? "Einzel" : "Doppel"} in Spielerseite`);
   return games;
 }

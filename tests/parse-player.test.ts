@@ -104,6 +104,16 @@ describe("parse-player", () => {
     expect(() => parsePlayerSeason(html.replace(/<td>\d:\d<\/td>/g, "<td>&nbsp;</td>"))).toThrow(ParseError);
     warn.mockRestore();
   });
+  it("keeps a season whose only game is a walkover", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const page = `<h1>Spielsaison 2026/27<br />Turn- und Sportgemeinschaft 08 Roth e.V.<br />Neu, Nina</h1>
+      <h2>Einzel-Spiele</h2><table><tr><td>20.09.2026</td><td><a href="p?person=1">Arnold, Christian</a></td>
+      <td>&nbsp;</td><td>w.o.</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>DC Alfalter III</td>
+      <td><a href="r?meeting=1&amp;group=2">11:1</a></td></tr></table>`;
+    const r = parsePlayerSeason(page);
+    expect(r).toMatchObject({ name: "Neu, Nina", isRoth: true, games: [] });
+    warn.mockRestore();
+  });
   it("does not carry a day result into the next day", () => {
     const r = parsePlayerSeason(html.replace(/<a [^>]*meeting=6113256[^>]*>9:3<\/a>/, ""));
     const day = r.games.filter((g) => g.kind === "single" && g.date === "2026-09-26");

@@ -50,6 +50,33 @@ describe("player-stats", () => {
       },
     ]);
   });
+  it("counts games without day result link in their league", () => {
+    const games = s.games.map((g) => (g.date === "2026-12-12" ? { ...g, meetingId: null, groupId: null } : g));
+    const blocks = leagueBlocks(games);
+    expect(blocks).toHaveLength(1);
+    expect(blocks[0]).toMatchObject({ groupId: 211752, league: "5. Bezirksliga G", games: 26 });
+  });
+  it("keeps days without meeting id apart per league", () => {
+    const day = s.games.filter((g) => g.date === "2026-12-12").map((g) => ({ ...g, meetingId: null, groupId: null }));
+    const other = day.map((g) => ({ ...g, league: "1. Bezirksliga" }));
+    const days = matchDays([...day, ...other], []);
+    expect(days).toHaveLength(2);
+    expect(days.map((d) => d.league).sort()).toEqual(["1. Bezirksliga", "5. Bezirksliga G"]);
+  });
+  it("names a partner only when all summed entries share it", () => {
+    const e = (count: number, value: number, partner: string | null) => ({ count, value, partner });
+    const set = {
+      oneEighties: [e(1, 180, "A, Anna"), e(2, 180, "B, Bert")],
+      highFinishes: [],
+      lowDarts: [e(1, 15, "A, Anna"), e(1, 15, "B, Bert"), e(1, 18, "A, Anna")],
+    };
+    expect(bestItems(set)).toEqual([
+      { label: "180er", value: "3×", partner: null },
+      { label: "Low Darts", value: "2× 15", partner: null },
+    ]);
+    const same = { ...set, oneEighties: [e(1, 180, "A, Anna"), e(2, 180, "A, Anna")] };
+    expect(bestItems(same)[0]).toEqual({ label: "180er", value: "3×", partner: "A, Anna" });
+  });
   it("keeps a doubles-only day", () => {
     const games = s.games.filter((g) => !(g.kind === "single" && g.date === "2026-12-12"));
     const d = matchDays(games, matches).find((x) => x.date === "2026-12-12")!;

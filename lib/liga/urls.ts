@@ -1,5 +1,5 @@
 export const BASE = "https://bdv-dart.liga.nu/cgi-bin/WebObjects/nuLigaDARTDE.woa/wa";
-const CLUB = 2362;
+export const CLUB = 2362;
 
 const url = (page: string, params: Record<string, string | number>) =>
   `${BASE}/${page}?${new URLSearchParams(Object.entries(params).map(([k, v]) => [k, String(v)]))}`;
