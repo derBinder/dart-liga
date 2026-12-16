@@ -112,6 +112,7 @@ describe("parse-player", () => {
       <td><a href="r?meeting=1&amp;group=2">11:1</a></td></tr></table>`;
     const r = parsePlayerSeason(page);
     expect(r).toMatchObject({ name: "Neu, Nina", isRoth: true, games: [] });
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("(kampflos)"));
     warn.mockRestore();
   });
   it("keeps a season whose games are all walkovers", () => {
@@ -123,6 +124,7 @@ describe("parse-player", () => {
   it("throws when the sets change format, instead of reading them as walkovers", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     expect(() => parsePlayerSeason(html.replace(/<td>(\d):(\d)<\/td>/g, "<td>$1 - $2</td>"))).toThrow(ParseError);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("(Sätze unlesbar)"));
     warn.mockRestore();
   });
   it("does not carry a day result into the next day", () => {
