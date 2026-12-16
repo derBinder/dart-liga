@@ -1,4 +1,4 @@
-import { ChooseOther } from '@/components/liga/me-actions'
+import { ChooseOther } from "@/components/liga/me-actions";
 
 // A stored choice that is no (longer a) Roth player must not trap the tab: offer the picker.
 export default function NotFound() {
@@ -10,5 +10,5 @@ export default function NotFound() {
         <ChooseOther>Andere Person wählen</ChooseOther>
       </div>
     </main>
-  )
+  );
 }

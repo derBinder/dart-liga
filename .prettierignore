@@ -1,0 +1,7 @@
+# Erzeugt, nie von Hand ändern
+AGENTS.md
+package-lock.json
+# Mitschnitte echter Seiten bleiben, wie sie geladen wurden
+tests/fixtures/
+# Archivierte Entwürfe und Pläne bleiben, wie sie geschrieben wurden
+docs/superpowers/
