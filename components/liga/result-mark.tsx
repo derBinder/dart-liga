@@ -14,7 +14,10 @@ export function ResultMark({ match }: { match: Match }) {
     return <span className="text-xs text-muted-foreground">{text}</span>;
   }
   const o = outcome(match);
-  if (!o) return null;
+  return o && <OutcomeMark o={o} />;
+}
+
+export function OutcomeMark({ o }: { o: keyof typeof MARKS }) {
   return (
     <span
       className={cn(

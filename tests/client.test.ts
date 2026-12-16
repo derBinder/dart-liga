@@ -6,6 +6,8 @@ import {
   dateLabel,
   dayLabel,
   filterByTeam,
+  groupPlayers,
+  leaveMySeason,
   myTeamFirst,
   splitMatches,
   standLabel,
@@ -90,5 +92,46 @@ describe("client logic", () => {
     ]);
     expect(myTeamFirst(teams, "alle")).toBe(teams);
     expect(myTeamFirst(teams, "roth-9")).toBe(teams); // stored slug from an earlier season
+  });
+
+  it("groupPlayers: once per player at their best team, my team first, names A–Z", () => {
+    const p = (personId: number, player: string, slug: string, points: number) => ({
+      personId,
+      player,
+      slug,
+      points,
+      team: "",
+      groupId: 0,
+      league: "",
+      rank: null,
+      singles: "",
+      doubles: "",
+    });
+    const groups = groupPlayers(
+      [
+        p(1, "Pusch, René", "roth-5", 8),
+        p(2, "Binder, Felix", "roth-5", 29),
+        p(2, "Binder, Felix", "roth-4", 3),
+        p(3, "Lang, Patrick", "roth-1", 5),
+        p(3, "Lang, Patrick", "roth-2", 5),
+      ],
+      teams,
+      "roth-5",
+    );
+    expect(groups.map((g) => [g.team.slug, g.players.map((x) => x.player)])).toEqual([
+      ["roth-5", ["Binder, Felix", "Pusch, René"]],
+      ["roth-1", ["Lang, Patrick"]], // tie: earlier team wins; teams without players drop out
+    ]);
+    expect(groupPlayers([], teams, "alle")).toEqual([]);
+  });
+  it("decides when a /meine-saison page moves to the player page", () => {
+    // first look after mount: only the stored choice stays
+    expect(leaveMySeason(7, 7, true)).toBe(false);
+    expect(leaveMySeason(7, 8, true)).toBe(true);
+    expect(leaveMySeason(7, null, true)).toBe(true);
+    // later: another player stored (other tab) moves it, a cleared choice (ChooseOther) does not
+    expect(leaveMySeason(7, 8, false)).toBe(true);
+    expect(leaveMySeason(7, null, false)).toBe(false);
+    expect(leaveMySeason(7, 7, false)).toBe(false);
   });
 });

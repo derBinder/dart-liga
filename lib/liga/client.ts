@@ -1,4 +1,5 @@
 // Plain module (no 'use client'): the server data layer imports berlinToday too.
+import type { RothPlayer } from "./data";
 import type { Match, RothTeam } from "./types";
 
 const TZ = "Europe/Berlin";
@@ -67,4 +68,27 @@ export const filterByTeam = (matches: Match[], slug: string): Match[] =>
 export function myTeamFirst(teams: RothTeam[], slug: string): RothTeam[] {
   const mine = teams.find((t) => t.slug === slug);
   return mine ? [mine, ...teams.filter((t) => t !== mine)] : teams;
+}
+
+/** Picker groups: each player once, in the team where they scored most (ties: earlier team); remembered team first, names A–Z. */
+export function groupPlayers(
+  players: RothPlayer[],
+  teams: RothTeam[],
+  slug: string,
+): { team: RothTeam; players: RothPlayer[] }[] {
+  const best = new Map<number, RothPlayer>();
+  for (const p of players) {
+    const b = best.get(p.personId);
+    if (!b || p.points > b.points) best.set(p.personId, p);
+  }
+  const all = [...best.values()].sort((a, b) => a.player.localeCompare(b.player, "de"));
+  return myTeamFirst(teams, slug)
+    .map((team) => ({ team, players: all.filter((p) => p.slug === team.slug) }))
+    .filter((g) => g.players.length > 0);
+}
+
+/** Whether /meine-saison/<id> moves to /spieler/<id>. First look after mount: unless it is the stored choice.
+ * Later: only when another player gets stored (other tab); a cleared choice means ChooseOther is on its way to the picker. */
+export function leaveMySeason(id: number, me: number | null, first: boolean): boolean {
+  return first ? me !== id : me != null && me !== id;
 }

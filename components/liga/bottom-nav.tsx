@@ -1,13 +1,19 @@
 "use client";
 
-import { CalendarDays, ListOrdered } from "lucide-react";
+import { CalendarDays, ListOrdered, User } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 
 const items = [
   { href: "/", label: "Spiele", Icon: CalendarDays, active: (p: string) => p === "/" || p.startsWith("/spiel/") },
-  { href: "/tabellen", label: "Tabellen", Icon: ListOrdered, active: (p: string) => p.startsWith("/tabellen") },
+  {
+    href: "/tabellen",
+    label: "Tabellen",
+    Icon: ListOrdered,
+    active: (p: string) => p.startsWith("/tabellen") || p.startsWith("/spieler/"),
+  },
+  { href: "/meine-saison", label: "Meine Saison", Icon: User, active: (p: string) => p.startsWith("/meine-saison") },
 ];
 
 export const BottomNav = () => <NavBar pathname={usePathname()} />;

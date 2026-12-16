@@ -25,6 +25,7 @@ npm run build          # lädt beim Vorrendern Live-Daten von nuLiga, Darthelfer
 ## Regeln
 
 - Tests zuerst schreiben. Vor jedem Commit `npm test`, `npm run typecheck` und `npm run lint` ausführen.
+- Komponententests liegen unter `tests/` als `*.test.tsx`, tragen `// @vitest-environment jsdom` in der ersten Zeile und nutzen Testing Library mit user-event. Geprüft wird sichtbares Verhalten wie Rollen, Beschriftungen und Texte, nicht der Aufbau.
 - Prettier formatiert den Code. Husky startet im `pre-commit`-Hook lint-staged, das nur die gestagten Dateien formatiert. Der `pre-push`-Hook führt `format:check` aus. `npm ci` richtet die Hooks über das Skript `prepare` ein, auch in jedem neuen Worktree. `AGENTS.md`, `package-lock.json`, die Mitschnitte unter `tests/fixtures/` und die Entwürfe und Pläne unter `docs/superpowers/` stehen in `.prettierignore`. Die Plugins sortieren Imports und Tailwind-Klassen, auch in `cn()` und `cva()`.
 - Alles muss im kostenlosen Tarif Vercel Hobby bleiben.
 - Kein Zugriff auf Vercel oder andere fremde Dienste ohne vorherige Absprache mit dem Auftraggeber. Ausgenommen ist alles, was der Abschnitt "Git-Flow und Ablauf bis Produktion" beschreibt. Dazu gehören auf GitHub Issues, Labels, Branches, PRs, Merges, Releases mit Tags und das Lesen des Deploy-Status. Den Prod-Deploy selbst übernimmt die Vercel-Git-Anbindung.

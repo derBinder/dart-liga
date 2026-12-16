@@ -19,12 +19,25 @@ describe("parse-report", () => {
     expect(r.games).toHaveLength(12);
     expect(r.games[0]).toEqual({
       pos: "1-1",
-      home: ["Selz, Fabian"],
-      away: ["Friedrich, Frank"],
+      home: [{ name: "Selz, Fabian", personId: 2548366, roth: false }],
+      away: [{ name: "Friedrich, Frank", personId: 2493102, roth: true }],
       legs: "3:1",
       winner: "home",
     });
-    expect(r.games.find((g) => g.pos === "D1-D1")!.home).toEqual(["Endner, Markus", "Wagner, Andreas"]);
+    expect(r.games.find((g) => g.pos === "D1-D1")!.home.map((p) => p.name)).toEqual([
+      "Endner, Markus",
+      "Wagner, Andreas",
+    ]);
+    expect(r.games.find((g) => g.pos === "D1-D1")).toMatchObject({
+      home: [
+        { personId: 2547705, roth: false },
+        { personId: 2548945, roth: false },
+      ],
+      away: [
+        { name: "Friedrich, Frank", personId: 2493102, roth: true },
+        { name: "Pusch, René", personId: 2532984, roth: true },
+      ],
+    });
     expect(r.games.find((g) => g.pos === "D4-D4")!.winner).toBe("away");
   });
   it("an unapproved report is not approved", () => {

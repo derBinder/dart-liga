@@ -18,13 +18,15 @@ import {
   parseBestPerformances,
   parsePlayerRanking,
   parseStandings,
+  rothPlayers,
   type BestRow,
   type PlayerRow,
   type StandingRow,
 } from "./parse-group";
+import { parsePlayerSeason, type PlayerSeason } from "./parse-player";
 import { parseReport, parseVenueAddress, type MatchReport, type VenueAddress } from "./parse-report";
 import type { Match, Season, SeasonSnapshot } from "./types";
-import { DARTHELFER_LIST, darthelferOperator, K3_ROTH, nuliga } from "./urls";
+import { DARTHELFER_LIST, darthelferOperator, K3_ROTH, nuliga, seasonOf } from "./urls";
 
 export async function getSeason(): Promise<{ fetchedAt: string; season: Season }> {
   "use cache";
@@ -127,4 +129,68 @@ export async function getVenueAddress(locationId: number): Promise<VenueAddress 
   cacheLife({ revalidate: 604800 });
   cacheTag("nuliga");
   return parseVenueAddress(await fetchText(nuliga.courtInfo(locationId)));
+}
+
+export async function getPlayerSeason(personId: number): Promise<{ fetchedAt: string; season: PlayerSeason }> {
+  "use cache";
+  cacheLife({ revalidate: 3600 });
+  cacheTag("nuliga");
+  const { season } = await getSeason();
+  const html = await fetchText(nuliga.playerPortrait(seasonOf(season.championship), personId));
+  return { fetchedAt: new Date().toISOString(), season: parsePlayerSeason(html) };
+}
+
+export interface RothPlayer {
+  personId: number;
+  player: string;
+  slug: string;
+  team: string;
+  groupId: number;
+  league: string;
+  rank: number | null;
+  points: number;
+  singles: string;
+  doubles: string;
+}
+
+/** One entry per player and league; the calling page picks which one to show. */
+export async function getRothPlayers(): Promise<RothPlayer[]> {
+  return (await getRothRanking()).players;
+}
+
+/** The Roth players of all rankings; unlinked: some Roth row has no person id, so the list may miss a player. */
+export async function getRothRanking(): Promise<{ players: RothPlayer[]; unlinked: boolean }> {
+  "use cache";
+  cacheLife({ revalidate: 3600 });
+  cacheTag("nuliga");
+  const { season } = await getSeason();
+  let unlinked = false;
+  const perTeam = await Promise.all(
+    season.teams.map(async (t) => {
+      const { rows } = await getPlayerRanking(t.groupId, season.championship);
+      const roth = rothPlayers(rows);
+      if (roth.some((r) => r.personId == null)) unlinked = true;
+      return roth.flatMap((r) =>
+        r.personId == null
+          ? []
+          : [
+              {
+                personId: r.personId,
+                player: r.player,
+                slug: t.slug,
+                team: t.name,
+                groupId: t.groupId,
+                league: t.league,
+                rank: r.rank,
+                points: r.points,
+                singles: r.singles,
+                doubles: r.doubles,
+              },
+            ],
+      );
+    }),
+  );
+  // the id check on player pages is off while this holds, so make it visible in the logs
+  if (unlinked) console.warn("Rangliste: Roth-Spieler ohne Personen-Link, Spielerseiten prüfen jede ID bei nuLiga");
+  return { players: perTeam.flat(), unlinked };
 }
